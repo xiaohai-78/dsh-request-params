@@ -311,3 +311,23 @@ test('a plugin manager that throws at once is reported as a failed upgrade, and 
   assert.equal((await call({ action: 'upgrade', version: '99.0.0' })).ok, true)
   assert.equal(attempts, 2)
 })
+
+test('an install answer that cannot be read fails the upgrade instead of rejecting unhandled', async () => {
+  registry()
+  const stub = manager()
+  const { call } = await mount({ pluginManager: stub.value })
+  const unhandled = []
+  const onUnhandled = error => unhandled.push(error)
+  process.on('unhandledRejection', onUnhandled)
+  try {
+    await call({ action: 'upgrade', version: '99.0.0' })
+    stub.resolve(null)
+    await settled()
+    await settled()
+    const failed = (await call({ action: 'upgradeStatus' })).value
+    assert.equal(failed.state, 'failed')
+    assert.deepEqual(unhandled, [])
+  } finally {
+    process.off('unhandledRejection', onUnhandled)
+  }
+})

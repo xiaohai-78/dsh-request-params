@@ -186,7 +186,8 @@ export function selfUpdateActions({ ctx, stateDir, refuse }) {
         ...applied || result.application === 'cancelled' ? {} : { failure: upgradeFailure(result) },
       })
       if (!applied) return forgetUpgrade(upgrade.to)
-    }, (error) => {
+    }).catch((error) => {
+      // Also reached when the answer cannot be read: DSH ends its process on a rejection nobody handles.
       Object.assign(upgrade, { state: 'failed', endedAt: Date.now(), failure: { message: message(error) } })
       return forgetUpgrade(upgrade.to)
     }).finally(stop)

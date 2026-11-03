@@ -131,11 +131,13 @@ People who send DSH's model requests through a gateway: OpenRouter, a company re
 - The page says when a newer release is out and installs it through DSH's plugin manager after the user confirms ([ADR 0003](adr/0003-plugin-updates-itself-through-dsh-plugin-manager.md)).
 - The automatic check can be turned off; a development install is never checked.
 - After an upgrade, the new version says it is running.
+- An answer from DSH's plugin manager that cannot be read ends the upgrade as failed, and DSH keeps running.
 
 **Verified**
 
 - On dsh 0.2.1-rc.2 against the real npm registry, a copy labelled 0.0.9 found 0.1.0, **Upgrade…** installed it through DSH's installer, the profile then depended on the 0.1.0 tarball, and the new version took over without a restart.
 - Installing the same release again reported it as installed and waiting for a restart.
+- The tests answer an install with nothing: the upgrade is reported as failed, and no rejection is left for DSH to end the process on.
 
 ### When the page fails
 

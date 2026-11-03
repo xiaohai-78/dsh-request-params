@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- An upgrade from the page now ends as failed when DSH's plugin manager gives an answer it cannot read; before, that left a promise rejection unhandled, which ends DSH.
+
 ## 0.3.1 (2026-10-26)
 
 - Adding provider routing under **Other addresses** no longer breaks the page when no channel is OpenRouter: the provider search read the catalog answer of a model it had not asked for yet. In 0.2.0 to 0.3.0 this left the page empty.
