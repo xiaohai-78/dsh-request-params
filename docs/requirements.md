@@ -11,6 +11,7 @@ People who send DSH's model requests through a gateway: OpenRouter, a company re
 - Add, replace, or remove body fields and headers on the requests of a chosen channel, from a page.
 - Show what a request will carry before anything is sent, and what the gateway answered afterwards.
 - Offer first the kinds of parameter a channel's protocol reads.
+- Inspect the sent body of a recorded request and the request headers the plugin saw, and compare the bodies of two requests.
 
 ## Out of scope
 
@@ -22,7 +23,8 @@ People who send DSH's model requests through a gateway: OpenRouter, a company re
 - Kinds a channel's protocol does not read are folded under Other kinds, never hidden.
 - OpenRouter catalog hints say where they come from: they count as facts only for openrouter.ai and as a reference for any other gateway.
 - Credential headers (`Authorization`, `x-api-key`, `Cookie`, and the like) can never be changed; core fields (`messages`, `model`, and the like) cannot be changed unless a custom parameter allows it.
-- Parameters are stored on the computer only; the request log lives in memory and never keeps the conversation.
+- Parameters are stored on the computer only; request bodies live in memory only, under one total budget, are never written to disk or uploaded, and are removed by clearing the request log or restarting.
+- The page shows only what the plugin saw: the text handed to `fetch` and the headers present at that call, not headers the runtime adds later.
 - The plugin goes online for two things only: OpenRouter's public catalog and the update check.
 - The page follows DSH's language and has every text in Chinese and English.
 - The page can check for a newer release and upgrade the plugin.
@@ -61,7 +63,7 @@ People who send DSH's model requests through a gateway: OpenRouter, a company re
 **Acceptance criteria**
 
 - Provider routing, reasoning effort, sampling extras, session stickiness, app attribution, remove fields, and custom fields and headers each add the fields and headers listed for them in the README.
-- Values can use `{{model}}`, `{{session}}`, and `{{env:NAME}}`; values from environment variables are never shown.
+- Values can use `{{model}}`, `{{session}}`, and `{{env:NAME}}`; values from environment variables are never shown outside the request log, and inside it are masked by default and shown only after an explicit reveal.
 - Parameters apply from top to bottom, and a later one sees what an earlier one changed.
 
 **Verified**
@@ -97,6 +99,60 @@ People who send DSH's model requests through a gateway: OpenRouter, a company re
 
 - Each channel shows its recent requests with the status and what was added, and when the gateway refused, the start of what it said.
 - The request log lists every model request DSH sent, at most the last 50, in memory only.
+- The log keeps the **sent body** of each recorded request: the exact body text handed to `fetch` after the parameters were applied, with its whitespace as it was. It is never reformatted, reordered, or shortened for display.
+- All kept bodies share one 32 MiB total budget. When a new body would exceed it, the oldest bodies are released first: their request records stay and say the body was released. Clearing the log or restarting removes them; bodies are never written to disk or uploaded ([ADR 0005](adr/0005-request-bodies-are-kept-in-memory-for-inspection.md)).
+- Every model request with a JSON body up to 32 MiB is recorded, whether or not a parameter matched it. A larger one keeps its record and says the body was too large to keep.
+- Bodies are not part of the repeated reading of the log; one is read by its record when it is asked for.
+
+**Verified**
+
+- Interceptor tests send requests through a mock `fetch` and check that the body kept for a record is exactly the text handed to it, that a body no rule matches is kept, that the body budget releases the oldest bodies while their records stay, that an over-limit body is recorded without a body, and that clearing the log or a record falling out drops its body. Host tests read a body by id through the route and get `no-body` after the log is cleared.
+
+### Request body and request headers
+
+**Acceptance criteria**
+
+- A request whose body is kept has a **View sent body** button in its expanded record. It opens a full-screen dialog with the request's number, time, model, and request protocol.
+- The dialog opens on a **Formatted JSON** view: indented JSON, with a fold button on every object and array, and **Collapse all** / **Expand all** buttons. A **Raw text** tab shows the exact sent text with its whitespace. A body that is not JSON is shown as raw text and says so.
+- The viewer offers **Copy raw text** and **Copy formatted JSON**; the formatted copy is the indented JSON. A wrap switch works on either view; lines scroll sideways until it is on. There is no file download.
+- **Request headers (N)** is a folded section inside the expanded record, folded at the start every time the record is opened. It lists every header the plugin saw for that request, marks the ones parameters added or replaced, and says that headers the runtime adds after the call are not included.
+- Credential request headers, and values from environment variables in a kept body, are masked by default and shown only after an explicit reveal for that view. Copying always copies the real text (raw or formatted) and warns before copying while values are still masked.
+- When a body is not kept, the button is disabled and says why: released under the budget, too large to keep, or no body was kept. No empty body is shown instead.
+
+**Verified**
+
+- Interceptor tests check the kept header list against the headers the plugin saw, that a header a parameter set is marked, and that credential headers and environment values are marked secret. Client tests cover masking environment values, including JSON-escaped ones, and leaving values too short to tell apart alone.
+- A rendered-page smoke check opened the formatted JSON view, folded a node, used Collapse all and Expand all, switched to Raw text, and found both copy buttons.
+
+### Request protocol
+
+**Acceptance criteria**
+
+- Every request record shows the protocol it was read with: its channel's request format and extensions; when no channel matches, the format its path names (…/messages → Anthropic, …/chat/completions or …/responses → OpenAI); otherwise unknown.
+- The protocol appears in the record, in its body dialog, and beside both requests in a comparison.
+
+**Verified**
+
+- Client tests cover the path-to-format rule.
+- A rendered-page smoke check showed the protocol in the request record and beside both requests in a comparison.
+
+### Comparing request bodies
+
+**Acceptance criteria**
+
+- Every request record in the request log and in a channel's recent requests has a checkbox; at most two can be selected. The choice is shared across channels and views, survives the log being read again, and is cleared by clearing the log, a chosen record falling out of the last 50, clearing the check, or reloading the page. The page shows "n of 2 selected", and Compare is enabled at two.
+- Compare opens a full-screen dialog with both requests' details and a swap for A and B. The older request is A and the newer one B. Only the bodies are compared.
+- The dialog opens on **Formatted comparison**: both JSON bodies are indented and compared line by line, with added and removed lines marked. When the formatted text has too many lines to compare, the page says so instead of shortening it.
+- On the **Field differences** tab a JSON body is compared by JSON path: fields added, removed, or changed, with the A and B values next to each other; unchanged fields are folded away. Array items are aligned as a sequence, so inserting an item shows as an addition and does not change every later item. A body that is not JSON falls back to a line diff. **Sent text A** and **Sent text B** tabs show the exact texts.
+- When the JSON content is the same but the sent texts differ in whitespace or key order, the page says "JSON content is the same, but the sent text differs". When both are the same, it says "No difference".
+- Values stay masked until the reveal is turned on, but the comparison is worked out from the real text. Copying copies the real text.
+- The whole difference is worked out and never silently shortened. At first at most 200 changed items are drawn, with how many are left and a button to show them; long values are folded to a preview and can be opened in full.
+- When A or B has no kept body, the comparison still opens and names that side and the reason. A missing body is never shown as empty or treated as the same.
+
+**Verified**
+
+- Client tests cover JSON path differences (added, removed, changed), object key order being ignored, array items aligned as a sequence (inserting an item is one addition, not a change to every later item), JSON-equal bodies with different text, and the path-to-format rule.
+- A rendered-page smoke check opened the formatted comparison and saw an added line marked.
 
 ### Safety
 

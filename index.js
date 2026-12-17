@@ -183,6 +183,15 @@ const ACTIONS = {
     return { recent: m.interceptor.recent(), endpoints: m.interceptor.endpoints(), revision: m.revision }
   },
 
+  /** The sent body of one logged request, read when the page asks to see it. */
+  async requestBody(m, body) {
+    await m.loading
+    const id = Number(body.id)
+    const found = Number.isSafeInteger(id) ? m.interceptor.body(id) : undefined
+    if (found === undefined) throw new ActionError('no-body', 'That request body is not kept')
+    return found
+  },
+
   async save(m, body) {
     if (m.damaged !== undefined) throw new ActionError('config-damaged', m.damaged.message, { path: m.damaged.path })
     if (JSON.stringify(body.config ?? null).length > SAVE_MAX_CHARS) throw new ActionError('too-large', 'The rules are too large to save')

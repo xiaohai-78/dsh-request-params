@@ -306,7 +306,7 @@ window.__ModuleLoader__.load({
       'custom.removeHint': '用点号写路径，例如 store、stream_options.include_usage。先删除，再写入',
       'custom.removeHeaders': '删除请求头',
       'custom.removeHeadersHint': '名称不区分大小写',
-      'custom.templates': '值里可以写：{{model}} 当前模型 · {{session}} 会话 ID · {{env:名称}} 环境变量（密钥放这里，值不会显示在页面和请求记录里）',
+      'custom.templates': '值里可以写：{{model}} 当前模型 · {{session}} 会话 ID · {{env:名称}} 环境变量（密钥放这里；在请求记录里默认遮住，点开才显示）',
       'custom.protected': '核心字段',
       'custom.protectedLabel': '允许改核心字段',
       'custom.protectedHint': '默认不能动 {fields}；打开后这一项可以改写它们，请确认你清楚后果',
@@ -340,7 +340,7 @@ window.__ModuleLoader__.load({
       'change.header-remove': '去掉请求头',
       'change.secret': '（来自环境变量，不显示）',
       'change.more': '还有 {n} 项',
-      'req.intro': 'dsh 最近发出的模型请求，只放在内存里，重启后清空。请求出错时还会留下网关返回的前 2 KB 文字（可能引用请求内容）',
+      'req.intro': 'dsh 最近发出的模型请求，只放在内存里，重启后清空。请求体会保留在内存里供查看（总量上限 32 MiB，超出先释放最旧的）；请求出错时还会留下网关返回的前 2 KB 文字（可能引用请求内容）',
       'req.clear': '清空',
       'req.endpoints': '不属于任何渠道的接口',
       'req.count': '{n} 次',
@@ -364,6 +364,63 @@ window.__ModuleLoader__.load({
       'req.rejectedHint': '网关拒绝了这条加过参数的请求。先看上面加了哪些字段、网关是否支持；也可以先暂停全部参数，确认是不是它们引起的',
       'req.pauseAll': '暂停全部参数',
       'req.mentions': '网关的报错里提到了参数设置的字段：{fields}。它们很可能就是被拒绝的原因',
+      'req.viewBody': '查看发送的请求体',
+      'req.bodyTitle': '发送的请求体',
+      'req.bodyLoading': '正在读取请求体…',
+      'req.bodyLoadFailed': '读取请求体失败：{reason}',
+      'req.bodyState.released': '超过内存预算，已释放',
+      'req.bodyState.too-large': '太大未保存（超过 32 MiB）',
+      'req.bodyState.none': '没有保留请求体',
+      'req.bodyUnavailable': '请求体不可用：{reason}',
+      'req.bodyMissing': '{side} 的请求体不可用：{reason}',
+      'req.showSensitive': '显示敏感值',
+      'req.hideSensitive': '隐藏敏感值',
+      'req.wrap': '自动换行',
+      'req.copyBody': '复制发送文本',
+      'req.copied': '已复制',
+      'req.copySensitiveWarn': '这条请求里含有敏感值，仍要复制真实的发送文本吗？',
+      'req.copyAnyway': '仍要复制',
+      'req.maskedHint': '敏感值默认遮住；复制得到的仍是真实发送文本',
+      'req.headers': '请求头 ({n})',
+      'req.headersHint': '插件调用 fetch 时看到的请求头，不含运行库之后补的请求头',
+      'req.headerSet': '参数设置',
+      'req.headerShow': '显示明文',
+      'req.headerHide': '隐藏明文',
+      'req.select': '选入对比',
+      'req.selected': '已选 {n}/2',
+      'req.compare': '对比',
+      'req.compareTitle': '对比请求体',
+      'req.clearSelection': '清除选择',
+      'req.swapAB': '交换 A/B',
+      'req.diffTab': '字段差异',
+      'req.formattedTab': '格式化对比',
+      'req.sentTextA': '发送文本 A',
+      'req.sentTextB': '发送文本 B',
+      'req.added': '新增',
+      'req.removed': '删除',
+      'req.changed': '修改',
+      'req.noDifference': '无差异',
+      'req.sameContentDifferentText': 'JSON 内容相同，但发送文本不同',
+      'req.diffSummary': '新增 {added} · 删除 {removed} · 修改 {changed}',
+      'req.diffMore': '还有 {n} 项，显示',
+      'req.valueShow': '展开完整值',
+      'req.valueHide': '收起完整值',
+      'req.lineDiff': '不是 JSON：按文本行对比',
+      'req.diffTooLarge': '文本太长，无法逐行对比；请查看「发送文本」标签',
+      'req.compareHint': '选择两条请求来对比请求体',
+      'req.compareBarLabel': '请求体对比',
+      'req.formatTab': '格式化',
+      'req.viewMode': '查看方式',
+      'req.rawTab': '原文',
+      'req.copyRaw': '复制原文',
+      'req.copyPretty': '复制格式化后的 JSON',
+      'req.notJsonRaw': '这段内容不是 JSON，按原文显示',
+      'req.fold': '折叠',
+      'req.unfold': '展开',
+      'req.foldAll': '全部折叠',
+      'req.unfoldAll': '全部展开',
+      'req.formattedDiffHint': '两边分别格式化成 JSON，再逐行对比（+ 只在 B，− 只在 A）',
+      'req.formattedTooLarge': '格式化后的行数太多，无法逐行对比；请用「字段差异」或「发送文本」标签',
       'try.intro': '用一个示例请求试试，不会真的发出去。只想看某个渠道会加什么，打开那个渠道看「发送时加上」就行',
       'try.url': '请求地址',
       'try.body': '请求体 (JSON)',
@@ -398,9 +455,9 @@ window.__ModuleLoader__.load({
       'help.title': '它是怎么工作的',
       'help.what': '在 dsh 把请求发给模型之前，按你的设置加上字段和请求头：OpenRouter 的供应商路由、reasoning、备用模型，或任何网关接受的 JSON 字段。',
       'help.how': '参数按渠道管理：选一个渠道、加上参数，「发送时加上」会立刻显示请求会多出什么，「最近请求」显示真实请求的结果。不属于任何渠道的地址放在「其他地址」，自己写明主机、路径和模型。官方 DeepSeek 接口，以及 llm-pi-ai 里的 OpenAI 兼容和 Anthropic 兼容渠道都适用。',
-      'help.templates': '值里可以写 {{model}}（当前模型）、{{session}}（会话 ID）、{{env:名称}}（环境变量，适合放密钥，值不会显示）。',
+      'help.templates': '值里可以写 {{model}}（当前模型）、{{session}}（会话 ID）、{{env:名称}}（环境变量，适合放密钥；默认遮住，在请求记录里点开才显示）。',
       'help.safety': '为安全起见：messages、tools、model 等核心字段默认不能改，Authorization、x-api-key 等认证头永远不能改。参数出了问题，请求会原样发出，不会被拦住。',
-      'help.privacy': '参数保存在本机配置目录的 .dsh-request-params/config.json。请求记录只在内存里，不写入磁盘；不保存对话内容，只有请求出错时会留下网关返回的前 2 KB 文字。页面上有供应商路由参数时，会读取 OpenRouter 公开的供应商和模型目录；检查更新时，会向 DSH 配置的 npm 源询问这个插件的最新版本。两者都不带任何密钥和内容。',
+      'help.privacy': '参数保存在本机配置目录的 .dsh-request-params/config.json。请求记录只在内存里，不写入磁盘；它保留最近请求的发送文本（总量上限 32 MiB，超出先释放最旧的）供你查看和对比，清空记录或重启就清掉；请求出错时会留下网关返回的前 2 KB 文字。请求头和请求体里的敏感值默认遮住，点开才显示。页面上有供应商路由参数时，会读取 OpenRouter 公开的供应商和模型目录；检查更新时，会向 DSH 配置的 npm 源询问这个插件的最新版本。两者都不带任何密钥和内容。',
       'save.bar': '保存修改',
       'save.unsaved': '有未保存的修改',
       'save.hint': 'Ctrl/⌘ + S 保存',
@@ -761,7 +818,7 @@ window.__ModuleLoader__.load({
       'custom.removeHint': 'Dotted paths, such as store or stream_options.include_usage. Removed first, then written',
       'custom.removeHeaders': 'Remove headers',
       'custom.removeHeadersHint': 'Names are not case sensitive',
-      'custom.templates': 'Values may use: {{model}} the model · {{session}} the session ID · {{env:NAME}} an environment variable (put keys here; the value is never shown on this page or in the request log)',
+      'custom.templates': 'Values may use: {{model}} the model · {{session}} the session ID · {{env:NAME}} an environment variable (put keys here; masked in the request log until you reveal it)',
       'custom.protected': 'Core fields',
       'custom.protectedLabel': 'Allow changing core fields',
       'custom.protectedHint': 'By default {fields} cannot be touched; with this on, this parameter may rewrite them, so be sure you know what it does',
@@ -795,7 +852,7 @@ window.__ModuleLoader__.load({
       'change.header-remove': 'Remove header',
       'change.secret': '(from an environment variable, not shown)',
       'change.more': '{n} more',
-      'req.intro': 'The model requests dsh sent recently, kept in memory only and cleared on restart. When a request fails it also keeps the first 2 KB of what the gateway answered (which may quote the request)',
+      'req.intro': 'The model requests dsh sent recently, kept in memory only and cleared on restart. Request bodies are kept in memory for inspection (32 MiB in total; the oldest are released first); when a request fails it also keeps the first 2 KB of what the gateway answered (which may quote the request)',
       'req.clear': 'Clear',
       'req.endpoints': 'Endpoints outside every channel',
       'req.count': '{n} requests',
@@ -819,6 +876,63 @@ window.__ModuleLoader__.load({
       'req.rejectedHint': 'The gateway rejected this request after parameters were added. Check the fields above and whether the gateway supports them; or pause all parameters to see if they are the cause',
       'req.pauseAll': 'Pause all parameters',
       'req.mentions': 'The error text mentions fields a parameter set: {fields}. They are the likely reason for the refusal',
+      'req.viewBody': 'View sent body',
+      'req.bodyTitle': 'Sent body',
+      'req.bodyLoading': 'Reading the sent body…',
+      'req.bodyLoadFailed': 'Could not read the sent body: {reason}',
+      'req.bodyState.released': 'released to stay under the memory budget',
+      'req.bodyState.too-large': 'too large to keep (over 32 MiB)',
+      'req.bodyState.none': 'no body was kept',
+      'req.bodyUnavailable': 'Request body unavailable: {reason}',
+      'req.bodyMissing': 'The body of {side} is not available: {reason}',
+      'req.showSensitive': 'Show sensitive values',
+      'req.hideSensitive': 'Hide sensitive values',
+      'req.wrap': 'Wrap lines',
+      'req.copyBody': 'Copy sent text',
+      'req.copied': 'Copied',
+      'req.copySensitiveWarn': 'This request contains sensitive values. Copy the real sent text anyway?',
+      'req.copyAnyway': 'Copy anyway',
+      'req.maskedHint': 'Sensitive values are masked on screen; copying still copies the real sent text',
+      'req.headers': 'Request headers ({n})',
+      'req.headersHint': 'The request headers the plugin saw when it called fetch; headers the runtime adds later are not included',
+      'req.headerSet': 'Set by a parameter',
+      'req.headerShow': 'Show values',
+      'req.headerHide': 'Hide values',
+      'req.select': 'Select for comparison',
+      'req.selected': '{n} of 2 selected',
+      'req.compare': 'Compare',
+      'req.compareTitle': 'Compare request bodies',
+      'req.clearSelection': 'Clear selection',
+      'req.swapAB': 'Swap A and B',
+      'req.diffTab': 'Field differences',
+      'req.formattedTab': 'Formatted comparison',
+      'req.sentTextA': 'Sent text A',
+      'req.sentTextB': 'Sent text B',
+      'req.added': 'Added',
+      'req.removed': 'Removed',
+      'req.changed': 'Changed',
+      'req.noDifference': 'No difference',
+      'req.sameContentDifferentText': 'JSON content is the same, but the sent text differs',
+      'req.diffSummary': '{added} added · {removed} removed · {changed} changed',
+      'req.diffMore': '{n} more — show them',
+      'req.valueShow': 'Show full value',
+      'req.valueHide': 'Hide full value',
+      'req.lineDiff': 'Not JSON: compared line by line',
+      'req.diffTooLarge': 'The text is too long to compare line by line; see the Sent text tabs',
+      'req.compareHint': 'Select two requests to compare their bodies',
+      'req.compareBarLabel': 'Request body comparison',
+      'req.formatTab': 'Formatted JSON',
+      'req.viewMode': 'View mode',
+      'req.rawTab': 'Raw text',
+      'req.copyRaw': 'Copy raw text',
+      'req.copyPretty': 'Copy formatted JSON',
+      'req.notJsonRaw': 'This is not JSON; showing the raw text',
+      'req.fold': 'Collapse',
+      'req.unfold': 'Expand',
+      'req.foldAll': 'Collapse all',
+      'req.unfoldAll': 'Expand all',
+      'req.formattedDiffHint': 'Both bodies formatted as JSON and compared line by line (+ only in B, − only in A)',
+      'req.formattedTooLarge': 'The formatted text has too many lines to compare here; use the Field differences or Sent text tabs',
       'try.intro': 'Try a sample request; nothing is sent. To see what a channel adds, open the channel and look at "Added when sending"',
       'try.url': 'Request URL',
       'try.body': 'Request body (JSON)',
@@ -853,9 +967,9 @@ window.__ModuleLoader__.load({
       'help.title': 'How it works',
       'help.what': 'Before dsh sends a request to a model, the fields and headers you chose are added: OpenRouter provider routing, reasoning, fallback models, or any JSON field a gateway accepts.',
       'help.how': 'Parameters are organized by channel: pick a channel and add parameters; "Added when sending" shows at once what the request will carry, and "Recent requests" shows how real requests went. Addresses outside every channel live under "Other addresses" and name their own hosts, paths, and models. It works with the official DeepSeek endpoint and with the OpenAI-compatible and Anthropic-compatible channels in llm-pi-ai.',
-      'help.templates': 'Values may use {{model}} (the model), {{session}} (the session ID), and {{env:NAME}} (an environment variable; good for keys, never shown).',
+      'help.templates': 'Values may use {{model}} (the model), {{session}} (the session ID), and {{env:NAME}} (an environment variable; good for keys, masked by default and revealed only when you ask in the request log).',
       'help.safety': 'For safety, core fields such as messages, tools, and model cannot be changed unless custom fields and headers opt in, and credential headers such as Authorization and x-api-key can never be changed. If a parameter has a problem the request goes out unchanged instead of being blocked.',
-      'help.privacy': 'Parameters are stored in .dsh-request-params/config.json next to your profile. The request log lives in memory and is never written to disk; it keeps no conversation text, only the first 2 KB of an error the gateway returned. While a provider routing parameter is on the page, it reads the public OpenRouter provider and model catalog; the update check asks the npm registry DSH uses for the latest version of this plugin. Neither sends keys or content.',
+      'help.privacy': 'Parameters are stored in .dsh-request-params/config.json next to your profile. The request log lives in memory and is never written to disk; it keeps the sent text of recent requests (32 MiB in total, releasing the oldest bodies first) for inspection and comparison, cleared by clearing the log or restarting, and a failed request also keeps the first 2 KB of the gateway answer. Sensitive values in request headers and bodies are masked until you reveal them. While a provider routing parameter is on the page, it reads the public OpenRouter provider and model catalog; the update check asks the npm registry DSH uses for the latest version of this plugin. Neither sends keys or content.',
       'save.bar': 'Save changes',
       'save.unsaved': 'Unsaved changes',
       'save.hint': 'Ctrl/⌘ + S to save',
@@ -1178,6 +1292,80 @@ window.__ModuleLoader__.load({
 @container rp-page (max-width: 760px) { .rp-split { grid-template-columns: minmax(0, 1fr); gap: 16px; } .rp-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; } .rp-navlabel, .rp-navsub, .rp-navhint, .rp-navicon { display: none; } .rp-navitem { width: auto; min-height: 30px; padding: 3px 12px; border: .5px solid var(--rp-line2); border-radius: 999px; } }
 @container rp-detail (max-width: 560px) { .rp-rows { grid-template-columns: minmax(0, 1fr); gap: 4px; } .rp-rowlabel { padding-top: 10px; } .rp-rows > .rp-rowlabel:first-child { padding-top: 0; } .rp-reqwhere, .rp-cardsum, .rp-reqtag { display: none; } .rp-reqbody { padding-left: 14px; } .rp-headerrow { flex-wrap: wrap; } .rp-headerrow .rp-input:first-child { flex: 1 1 100%; } .rp-previewmodel .rp-input { width: 180px; } }
 @media (max-width: 640px) { .rp-inner { padding: 16px 16px 120px; } }
+.rp-modalback { position: fixed; inset: 0; z-index: 200; display: flex; align-items: stretch; justify-content: center; padding: 24px; background: rgba(0, 0, 0, .42); }
+.rp-modal { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1120px; height: 100%; min-height: 0; max-height: 100%; padding: 16px 18px; border-radius: var(--rp-r-md); border: .5px solid var(--rp-line2); background: var(--rp-surface); box-shadow: 0 20px 60px rgba(0, 0, 0, .28); outline: none; overflow: hidden; }
+.rp-modalhead { display: flex; align-items: flex-start; gap: 12px; flex: none; }
+.rp-modaltitle { margin: 0; font-size: 16px; font-weight: 600; line-height: 22px; }
+.rp-bodymeta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; font-size: 11px; color: var(--rp-fg3); }
+.rp-bodymeta > span + span::before { content: '·'; margin-right: 10px; opacity: .65; }
+.rp-bodymeta-protocol { color: var(--rp-fg2); }
+.rp-viewbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; flex: none; padding-bottom: 8px; border-bottom: .5px solid var(--rp-line2); }
+.rp-viewactions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-left: auto; }
+.rp-viewactions .rp-check { align-items: center; font-size: 12px; }
+.rp-viewactions .rp-check input { margin: 0; }
+.rp-comparetools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; flex: none; }
+.rp-copygroup { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.rp-hint.is-warn { color: var(--rp-warn); }
+.rp-bodypre { margin: 0; flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 14px; border-radius: var(--rp-r-sm); background: var(--rp-code); white-space: pre; font-family: var(--rp-mono); font-size: 12px; line-height: 1.55; tab-size: 2; }
+.rp-bodypre.is-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rp-headfold { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.rp-headtoggle { display: inline-flex; align-items: center; gap: 4px; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 500; color: var(--rp-fg2); cursor: pointer; }
+.rp-headtoggle[aria-expanded="true"] .rp-chev { transform: rotate(90deg); }
+.rp-headcontent { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; width: 100%; }
+.rp-headerlist { display: flex; flex-direction: column; width: 100%; border: .5px solid var(--rp-line2); border-radius: var(--rp-r-sm); overflow: hidden; }
+.rp-hdrrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 5px 9px; font-size: 12px; }
+.rp-hdrrow + .rp-hdrrow { border-top: .5px solid var(--rp-line); }
+.rp-hdrname { flex: none; font-family: var(--rp-mono); font-size: 12px; color: var(--rp-fg2); }
+.rp-hdrvalue { flex: 1 1 auto; min-width: 0; font-family: var(--rp-mono); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rp-reqrow { display: flex; align-items: stretch; }
+.rp-reqpick { flex: none; display: flex; align-items: center; padding: 0 0 0 11px; cursor: pointer; }
+.rp-reqpick input { width: 14px; height: 14px; margin: 0; accent-color: var(--rp-accent); cursor: pointer; }
+.rp-reqpick input:disabled { cursor: default; }
+.rp-reqrow .rp-reqhead { flex: 1 1 auto; min-width: 0; padding-left: 8px; }
+.rp-reqbodytools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.rp-comparebar { position: sticky; bottom: 16px; z-index: 24; align-self: center; display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px 12px; max-width: min(680px, 100%); padding: 8px 10px 8px 16px; border-radius: 14px; border: .5px solid var(--rp-line2); background: var(--rp-raised); color: var(--rp-fg); box-shadow: 0 12px 32px rgba(0, 0, 0, .18); }
+.rp-comparecount { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.rp-cmpwho-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; flex: none; }
+.rp-cmpwho { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: var(--rp-r-sm); background: var(--rp-tint); }
+.rp-cmpletter { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: var(--rp-accent-bg); color: var(--rp-accent); font-size: 12px; font-weight: 600; }
+.rp-cmpname { font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+.rp-ctabs { display: flex; flex: none; flex-wrap: wrap; gap: 2px; border-bottom: .5px solid var(--rp-line2); }
+.rp-ctab { padding: 6px 10px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; font: inherit; font-size: 12px; font-weight: 500; color: var(--rp-fg2); cursor: pointer; }
+.rp-ctab[aria-selected="true"] { color: var(--rp-accent); border-bottom-color: var(--rp-accent); font-weight: 600; }
+.rp-ctab:disabled { opacity: .45; cursor: default; }
+.rp-comparebody { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.rp-cdiffs { display: flex; flex-direction: column; border: .5px solid var(--rp-line2); border-radius: var(--rp-r-sm); overflow: hidden; }
+.rp-cdiff { padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+.rp-cdiff + .rp-cdiff { border-top: .5px solid var(--rp-line); }
+.rp-cdiffhead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; }
+.rp-cdiffpath { font-family: var(--rp-mono); font-size: 12px; overflow-wrap: anywhere; }
+.rp-cdiffvals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.rp-cval { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rp-cvalname { font-size: 11px; font-weight: 600; color: var(--rp-fg3); }
+.rp-cdiffvalue { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--rp-mono); font-size: 12px; }
+.rp-valfull { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--rp-mono); font-size: 12px; }
+.rp-json { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.rp-jsonbody { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 10px 12px; border-radius: var(--rp-r-sm); background: var(--rp-code); font-family: var(--rp-mono); font-size: 12px; line-height: 1.55; white-space: pre; tab-size: 2; }
+.rp-jsonbody.is-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rp-jsonbody.is-wrap .rp-jline { flex-wrap: wrap; white-space: pre-wrap; }
+.rp-jsonbody.is-wrap .rp-jprim { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rp-jnode { display: block; }
+.rp-jchildren { margin-left: 8px; padding-left: 10px; border-left: .5px solid var(--rp-line2); }
+.rp-jline { display: flex; align-items: baseline; min-height: 1.55em; white-space: pre; }
+.rp-jfold { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 18px; padding: 0; margin-right: 3px; border: 0; background: none; color: var(--rp-fg3); cursor: pointer; }
+.rp-jfoldblank { flex: none; display: inline-block; width: 16px; height: 18px; margin-right: 3px; }
+.rp-jfold[aria-expanded="true"] .rp-chev { transform: rotate(90deg); }
+.rp-jkey { color: var(--rp-accent); }
+.rp-jprim.is-string { color: var(--rp-ok); }
+.rp-jprim.is-number { color: var(--rp-accent); }
+.rp-jprim.is-boolean { color: var(--rp-warn); }
+.rp-jprim.is-null { color: var(--rp-fg3); }
+.rp-jprim.is-empty { color: var(--rp-fg3); }
+.rp-jpunct { color: var(--rp-fg3); }
+.rp-reqproto { flex: none; font-size: 11px; color: var(--rp-fg3); white-space: nowrap; }
+@media (hover: hover) { .rp-headtoggle:hover, .rp-ctab:hover { background: var(--rp-tint); } }
+@container rp-detail (max-width: 560px) { .rp-reqproto { display: none; } }
+@media (max-width: 640px) { .rp-modalback { padding: 0; } .rp-modal { max-width: none; border-radius: 0; } .rp-cmpwho-wrap, .rp-cdiffvals { grid-template-columns: minmax(0, 1fr); } .rp-reqpick { padding-left: 8px; } }
 `
 
     class ActionFailure extends Error {
@@ -2304,8 +2492,350 @@ window.__ModuleLoader__.load({
       return [...names].filter(name => new RegExp(`(?<![A-Za-z0-9_-])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9_-])`, 'i').test(entry.errorText))
     }
 
+    /** A full-screen dialog: its content takes focus, and Escape or the backdrop closes it. */
+    function Modal({ label, onClose, className, children }) {
+      const ref = usePanelFocus()
+      return h('div', {
+        className: 'rp-modalback',
+        onMouseDown: (event) => { if (event.target === event.currentTarget) onClose() },
+      }, h('div', {
+        className: `rp-modal${className === undefined ? '' : ` ${className}`}`,
+        role: 'dialog', 'aria-modal': true, 'aria-label': label, tabIndex: -1, ref,
+        onKeyDown: onEscape(onClose),
+      }, children))
+    }
+
+    /**
+     * Copy the real sent text. The masking on screen never changes what is copied; while sensitive values are still
+     * hidden, the first click asks before putting them on the clipboard.
+     */
+    function CopyBodyButton({ ui, text, secrets, revealed, className = 'rp-btn is-sm', labelKey = 'req.copyBody' }) {
+      const { t } = ui
+      const [asking, setAsking] = React.useState(false)
+      const [copied, setCopied] = React.useState(false)
+      React.useEffect(() => { setCopied(false); setAsking(false) }, [text, revealed])
+      const warn = !revealed && (secrets ?? []).some(secret => typeof secret === 'string' && secret.length >= 4)
+      const copy = () => {
+        if (navigator.clipboard?.writeText === undefined) return
+        navigator.clipboard.writeText(text).then(() => { setCopied(true); setAsking(false) }, () => undefined)
+      }
+      return h('span', { className: 'rp-copygroup' },
+        asking ? h(React.Fragment, null,
+          h('span', { className: 'rp-hint is-warn', role: 'status' }, t('req.copySensitiveWarn')),
+          h('button', { type: 'button', className: 'rp-btn is-sm', onClick: copy }, t('req.copyAnyway')),
+          h('button', { type: 'button', className: 'rp-btn is-sm', onClick: () => setAsking(false) }, t('cancel')))
+          : h('button', { type: 'button', className, onClick: () => { if (warn) setAsking(true); else copy() } }, t(copied ? 'req.copied' : labelKey)))
+    }
+
+    /** One value of a JSON difference: compact while short or folded, the whole value once opened. */
+    function JsonValue({ ui, value, expanded, onToggle, secrets, revealed }) {
+      const { t } = ui
+      const raw = JSON.stringify(value)
+      if (raw === undefined) return h('code', { className: 'rp-cdiffvalue' }, String(value))
+      const compact = revealed ? raw : maskSecrets(raw, secrets)
+      if (compact.length <= 200) return h('code', { className: 'rp-cdiffvalue' }, compact)
+      const full = JSON.stringify(value, null, 2)
+      const shownFull = revealed ? full : maskSecrets(full, secrets)
+      return h('div', { className: 'rp-cdiffvalue is-long' },
+        expanded ? h('pre', { className: 'rp-valfull' }, shownFull) : h('code', null, `${compact.slice(0, 200)}…`),
+        h('button', { type: 'button', className: 'rp-link', 'aria-expanded': expanded, onClick: onToggle }, t(expanded ? 'req.valueHide' : 'req.valueShow')))
+    }
+
+    /** The request headers the plugin saw for one record; folded until opened, values hidden until shown. */
+    function HeaderFold({ ui, entry }) {
+      const { t } = ui
+      const [open, setOpen] = React.useState(false)
+      const [revealed, setRevealed] = React.useState(false)
+      const headers = Array.isArray(entry.headers) ? entry.headers : []
+      const hasSecret = headers.some(header => header.secret)
+      return h('div', { className: 'rp-headfold' },
+        h('button', {
+          type: 'button', className: 'rp-headtoggle', 'aria-expanded': open,
+          onClick: () => { if (open) setRevealed(false); setOpen(!open) },
+        }, h('span', { className: 'rp-chev' }, h(Icon, { name: 'chevron', size: 12 })), t('req.headers', { n: headers.length })),
+        open ? h('div', { className: 'rp-headcontent' },
+          h('div', { className: 'rp-hint' }, t('req.headersHint')),
+          hasSecret ? h('button', { type: 'button', className: 'rp-link', 'aria-pressed': revealed, onClick: () => setRevealed(!revealed) }, t(revealed ? 'req.headerHide' : 'req.headerShow')) : null,
+          h('div', { className: 'rp-headerlist' }, headers.map((header, index) => h('div', { key: `${index}:${header.name}`, className: 'rp-hdrrow' },
+            h('code', { className: 'rp-hdrname' }, header.name),
+            h('span', { className: 'rp-hdrvalue' }, header.secret && !revealed ? '••••' : header.value),
+            header.set ? h('span', { className: 'rp-badge' }, t('req.headerSet')) : null)))) : null)
+    }
+
+    /** Every container path in a parsed JSON value, for the Collapse all button. */
+    function jsonContainerPaths(value, path = '$', out = new Set()) {
+      if (value === null || typeof value !== 'object') return out
+      out.add(path)
+      if (Array.isArray(value)) value.forEach((child, index) => jsonContainerPaths(child, `${path}[${index}]`, out))
+      else for (const [key, child] of Object.entries(value)) jsonContainerPaths(child, `${path}.${JSON.stringify(key)}`, out)
+      return out
+    }
+
+    /** One node of the formatted JSON tree: an object or an array folds with its own disclosure button. */
+    function JsonNode({ ui, value, path, field, comma, collapsed, onToggle, secrets, revealed }) {
+      const { t } = ui
+      const container = value !== null && typeof value === 'object'
+      const array = Array.isArray(value)
+      const label = field === undefined ? null : h('span', { className: 'rp-jkey' }, `${JSON.stringify(field)}: `)
+      const entries = container ? (array ? value.map((child, index) => [index, child]) : Object.entries(value)) : []
+      if (!container || entries.length === 0) {
+        const raw = container ? (array ? '[]' : '{}') : JSON.stringify(value)
+        const kind = value === null ? 'null' : container ? 'empty' : typeof value
+        return h('div', { className: 'rp-jline' },
+          h('span', { className: 'rp-jfoldblank', 'aria-hidden': true }),
+          label,
+          h('span', { className: `rp-jprim is-${kind}` }, revealed ? raw : maskSecrets(raw, secrets)),
+          comma ? h('span', { className: 'rp-jpunct' }, ',') : null)
+      }
+      const folded = collapsed.has(path)
+      const foldLabel = t(folded ? 'req.unfold' : 'req.fold')
+      return h('div', { className: 'rp-jnode' },
+        h('div', { className: 'rp-jline' },
+          h('button', { type: 'button', className: 'rp-jfold', 'aria-expanded': !folded, 'aria-label': foldLabel, title: foldLabel, onClick: () => onToggle(path) },
+            h('span', { className: 'rp-chev' }, h(Icon, { name: 'chevron', size: 11 }))),
+          label,
+          h('span', { className: 'rp-jpunct' }, array ? (folded ? '[ … ]' : '[') : (folded ? '{ … }' : '{')),
+          folded && comma ? h('span', { className: 'rp-jpunct' }, ',') : null),
+        folded ? null : h('div', { className: 'rp-jchildren' }, entries.map(([key, child], index) => h(JsonNode, {
+          key: String(key), ui, value: child, path: array ? `${path}[${index}]` : `${path}.${JSON.stringify(key)}`,
+          field: array ? undefined : key, comma: index < entries.length - 1, collapsed, onToggle, secrets, revealed,
+        }))),
+        folded ? null : h('div', { className: 'rp-jline rp-jclose' }, h('span', { className: 'rp-jpunct' }, array ? ']' : '}'), comma ? h('span', { className: 'rp-jpunct' }, ',') : null))
+    }
+
+    /** A whole formatted JSON body, folded per node by the state its viewer keeps. */
+    function JsonTree({ ui, value, secrets, revealed, collapsed, onToggle, wrap }) {
+      return h('div', { className: 'rp-json' },
+        h('div', { className: `rp-jsonbody${wrap ? ' is-wrap' : ''}` }, h(JsonNode, { ui, value, path: '$', comma: false, collapsed, onToggle, secrets, revealed })))
+    }
+
+    /** A byte count in the units a person reads. */
+    function byteSizeText(bytes) {
+      if (typeof bytes !== 'number' || !Number.isFinite(bytes)) return undefined
+      if (bytes < 1024) return `${bytes} B`
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+      return `${(bytes / 1024 / 1024).toFixed(1)} MiB`
+    }
+
+    /** The exact sent body of one request, loaded when its dialog opens. */
+    function BodyDialog({ ui, entry, onClose }) {
+      const { t, lang } = ui
+      const [state, setState] = React.useState({ kind: 'loading' })
+      const [revealed, setRevealed] = React.useState(false)
+      const [wrap, setWrap] = React.useState(false)
+      const [view, setView] = React.useState('formatted')
+      const [collapsed, setCollapsed] = React.useState(() => new Set())
+      React.useEffect(() => {
+        let alive = true
+        post('requestBody', { id: entry.id }).then(
+          (value) => { if (alive) setState({ kind: 'ok', text: value.text, secrets: value.secrets ?? [] }) },
+          (error) => { if (alive) setState({ kind: 'error', reason: error.message }) },
+        )
+        return () => { alive = false }
+      }, [entry.id])
+      const secrets = state.kind === 'ok' ? state.secrets : []
+      const parsed = React.useMemo(() => (state.kind === 'ok' ? parseJsonText(state.text) : { ok: false }), [state])
+      const protocol = requestProtocolOf(ui, entry)
+      const protocolLabel = t('protocol.line', { text: protocolText(t, protocol) })
+      const shownView = view === 'formatted' && parsed.ok ? 'formatted' : 'raw'
+      const size = byteSizeText(entry.bodyBytes)
+      const toggleCollapsed = (path) => setCollapsed((current) => {
+        const next = new Set(current)
+        if (next.has(path)) next.delete(path)
+        else next.add(path)
+        return next
+      })
+      const viewSwitch = h(Seg, {
+        value: shownView, label: t('req.viewMode'),
+        options: [
+          { value: 'formatted', label: t('req.formatTab'), disabled: !parsed.ok },
+          { value: 'raw', label: t('req.rawTab') },
+        ],
+        onChange: (value) => { if (value === 'formatted' && !parsed.ok) return; setView(value) },
+      })
+      const actions = state.kind !== 'ok' ? null : h('div', { className: 'rp-viewactions' },
+        secrets.length > 0 ? h('button', { type: 'button', className: 'rp-btn is-sm', 'aria-pressed': revealed, onClick: () => setRevealed(!revealed) }, t(revealed ? 'req.hideSensitive' : 'req.showSensitive')) : null,
+        shownView === 'formatted' ? h(React.Fragment, null,
+          h('button', { type: 'button', className: 'rp-btn is-sm', onClick: () => setCollapsed(new Set()) }, t('req.unfoldAll')),
+          h('button', { type: 'button', className: 'rp-btn is-sm', onClick: () => setCollapsed(jsonContainerPaths(parsed.value)) }, t('req.foldAll'))) : null,
+        h(CopyBodyButton, { ui, text: state.text, secrets, revealed, labelKey: 'req.copyRaw', className: `rp-btn is-sm${shownView === 'raw' ? ' is-primary' : ''}` }),
+        parsed.ok ? h(CopyBodyButton, { ui, text: JSON.stringify(parsed.value, null, 2), secrets, revealed, labelKey: 'req.copyPretty', className: `rp-btn is-sm${shownView === 'formatted' ? ' is-primary' : ''}` }) : null,
+        h('label', { className: 'rp-check' }, h('input', { type: 'checkbox', checked: wrap, onChange: event => setWrap(event.target.checked) }), t('req.wrap')))
+      return h(Modal, { label: t('req.bodyTitle'), onClose, className: 'is-body' },
+        h('div', { className: 'rp-modalhead' },
+          h('div', { className: 'rp-grow' },
+            h('h2', { className: 'rp-modaltitle' }, t('req.bodyTitle')),
+            h('div', { className: 'rp-bodymeta' },
+              h('span', null, `#${entry.id}`),
+              h('span', null, clock(lang, entry.at)),
+              h('span', null, entry.model ?? t('req.noModel')),
+              h('span', { className: 'rp-bodymeta-protocol' }, protocolLabel),
+              size === undefined ? null : h('span', null, size))),
+          h('button', { type: 'button', className: 'rp-btn is-ghost is-icon', 'aria-label': t('close'), title: t('close'), onClick: onClose }, h(Icon, { name: 'x' }))),
+        state.kind === 'loading' ? h('div', { className: 'rp-hint' }, t('req.bodyLoading'))
+          : state.kind === 'error' ? h('div', { className: 'rp-note is-warn', role: 'alert' }, t('req.bodyLoadFailed', { reason: state.reason }))
+            : h(React.Fragment, null,
+              h('div', { className: 'rp-viewbar' }, viewSwitch, actions),
+              secrets.length > 0 ? h('div', { className: 'rp-hint' }, t('req.maskedHint')) : null,
+              shownView === 'formatted'
+                ? h(JsonTree, { ui, value: parsed.value, secrets, revealed, collapsed, onToggle: toggleCollapsed, wrap })
+                : h(React.Fragment, null,
+                  parsed.ok ? null : h('div', { className: 'rp-hint' }, t('req.notJsonRaw')),
+                  h('pre', { className: `rp-bodypre${wrap ? ' is-wrap' : ''}`, tabIndex: 0 }, revealed ? state.text : maskSecrets(state.text, secrets)))))
+    }
+
+    /** Two recorded requests' sent bodies: JSON paths as differences, plus each exact text. */
+    function CompareDialog({ ui, entries, onClose }) {
+      const { t, lang } = ui
+      const ordered = [...entries].sort((x, y) => (x.at - y.at) || (x.id - y.id))
+      const [order, setOrder] = React.useState(() => ordered.map(entry => entry.id))
+      const [bodies, setBodies] = React.useState(null)
+      const [tab, setTab] = React.useState('formatted')
+      const [revealed, setRevealed] = React.useState(false)
+      const [wrap, setWrap] = React.useState(false)
+      const [shown, setShown] = React.useState(200)
+      const [expanded, setExpanded] = React.useState(() => new Set())
+      const byId = new Map(entries.map(entry => [entry.id, entry]))
+      const a = byId.get(order[0]) ?? ordered[0]
+      const b = byId.get(order[1]) ?? ordered[1]
+
+      React.useEffect(() => {
+        let alive = true
+        Promise.all(entries.map(entry => entry.bodyState === 'kept'
+          ? post('requestBody', { id: entry.id }).then(value => ({ ok: true, ...value }), error => ({ ok: false, error: error.message }))
+          : Promise.resolve({ ok: false, state: entry.bodyState ?? 'none' }))).then((values) => {
+          if (alive) setBodies(Object.fromEntries(entries.map((entry, index) => [entry.id, values[index]])))
+        })
+        return () => { alive = false }
+      }, [])
+
+      const valueOf = entry => (bodies === null ? undefined : bodies[entry.id])
+      const reasonOf = value => (value?.state !== undefined ? t(`req.bodyState.${value.state}`) : value?.error ?? '')
+      const missing = bodies === null ? [] : [[a, 'A'], [b, 'B']].filter(([entry]) => !valueOf(entry)?.ok)
+      const hasSecrets = bodies !== null && [a, b].some(entry => valueOf(entry)?.ok && valueOf(entry).secrets.some(secret => typeof secret === 'string' && secret.length >= 4))
+
+      const compared = React.useMemo(() => {
+        if (bodies === null) return undefined
+        const x = bodies[a.id]
+        const y = bodies[b.id]
+        if (x === undefined || y === undefined || !x.ok || !y.ok) return undefined
+        return compareBodies(x.text, y.text)
+      }, [bodies, order])
+
+      React.useEffect(() => { setShown(200); setExpanded(new Set()) }, [order])
+      const swap = () => setOrder(current => [current[1], current[0]])
+      const toggleExpanded = (key) => setExpanded((current) => {
+        const next = new Set(current)
+        if (next.has(key)) next.delete(key)
+        else next.add(key)
+        return next
+      })
+
+      const who = (entry, side) => {
+        const channel = channelOfRequest(ui.channels, entry)
+        const where = [clock(lang, entry.at), channel?.name, `${entry.host}${entry.path}`].filter(Boolean).join(' · ')
+        const protocol = requestProtocolOf(ui, entry)
+        return h('div', { className: 'rp-cmpwho' },
+          h('span', { className: 'rp-cmpletter' }, side),
+          h('div', { className: 'rp-grow' },
+            h('div', { className: 'rp-cmpname' }, `#${entry.id} · ${entry.model ?? t('req.noModel')}`),
+            h('div', { className: 'rp-hint' }, where),
+            h('div', { className: 'rp-hint' }, t('protocol.line', { text: protocolText(t, protocol) }))))
+      }
+
+      const rawTab = tab === 'a' || tab === 'b'
+      const currentBody = tab === 'a' ? valueOf(a) : tab === 'b' ? valueOf(b) : undefined
+      const unionSecrets = bodies === null ? [] : [...new Set([...(valueOf(a)?.secrets ?? []), ...(valueOf(b)?.secrets ?? [])])]
+      const tabs = h('div', { className: 'rp-ctabs', role: 'tablist' },
+        [['formatted', t('req.formattedTab')], ['diff', t('req.diffTab')], ['a', t('req.sentTextA')], ['b', t('req.sentTextB')]].map(([id, label]) => h('button', {
+          key: id, type: 'button', role: 'tab', 'aria-selected': tab === id,
+          className: `rp-ctab${tab === id ? ' is-on' : ''}`, onClick: () => setTab(id),
+        }, label)))
+
+      const tools = h('div', { className: 'rp-comparetools' },
+        h('button', { type: 'button', className: 'rp-btn is-sm', onClick: swap }, t('req.swapAB')),
+        hasSecrets ? h('button', { type: 'button', className: 'rp-btn is-sm', 'aria-pressed': revealed, onClick: () => setRevealed(!revealed) }, t(revealed ? 'req.hideSensitive' : 'req.showSensitive')) : null,
+        rawTab && currentBody?.ok ? h(CopyBodyButton, { ui, key: tab, text: currentBody.text, secrets: currentBody.secrets ?? [], revealed }) : null,
+        rawTab ? h('label', { className: 'rp-check' }, h('input', { type: 'checkbox', checked: wrap, onChange: event => setWrap(event.target.checked) }), t('req.wrap')) : null)
+
+      const valueBlock = (label, value, key) => h('div', { className: 'rp-cval' },
+        h('span', { className: 'rp-cvalname' }, label),
+        h(JsonValue, { ui, value, expanded: expanded.has(key), onToggle: () => toggleExpanded(key), secrets: unionSecrets, revealed }))
+
+      const diffContent = () => {
+        if (compared === undefined) return null
+        if (compared.same) {
+          return h('div', { className: 'rp-note' }, compared.kind === 'json' && compared.sameText === false ? t('req.sameContentDifferentText') : t('req.noDifference'))
+        }
+        if (compared.kind === 'text') {
+          if (compared.lines === undefined) return h('div', { className: 'rp-note is-warn' }, t('req.diffTooLarge'))
+          return h(React.Fragment, null,
+            h('div', { className: 'rp-hint' }, t('req.lineDiff')),
+            h('pre', { className: 'rp-pre rp-diff' }, compared.lines.map((line, index) => h('div', { key: index, className: `rp-diffline is-${line.type}` },
+              h('span', { className: 'rp-diffsign', 'aria-hidden': true }, line.type === 'add' ? '+' : line.type === 'del' ? '−' : ' '), revealed ? line.text : maskSecrets(line.text, unionSecrets)))))
+        }
+        const changes = compared.changes
+        const counts = { add: 0, remove: 0, change: 0 }
+        for (const change of changes) counts[change.kind]++
+        const visible = changes.slice(0, shown)
+        const more = changes.length - visible.length
+        return h(React.Fragment, null,
+          h('div', { className: 'rp-hint' }, t('req.diffSummary', { added: counts.add, removed: counts.remove, changed: counts.change })),
+          h('div', { className: 'rp-cdiffs' }, visible.map((change, index) => h('div', { key: index, className: `rp-cdiff is-${change.kind}` },
+            h('div', { className: 'rp-cdiffhead' },
+              h('span', { className: 'rp-badge' }, change.kind === 'add' ? t('req.added') : change.kind === 'remove' ? t('req.removed') : t('req.changed')),
+              h('code', { className: 'rp-cdiffpath' }, change.path)),
+            h('div', { className: 'rp-cdiffvals' },
+              change.kind !== 'add' ? valueBlock('A', change.before, `${index}:a`) : null,
+              change.kind !== 'remove' ? valueBlock('B', change.after, `${index}:b`) : null)))),
+          more > 0 ? h('button', { type: 'button', className: 'rp-btn is-sm', onClick: () => setShown(shown + 200) }, t('req.diffMore', { n: more })) : null)
+      }
+
+      const formattedContent = () => {
+        if (compared === undefined) return null
+        if (compared.same) {
+          return h('div', { className: 'rp-note' }, compared.kind === 'json' && compared.sameText === false ? t('req.sameContentDifferentText') : t('req.noDifference'))
+        }
+        if (compared.kind !== 'json') return diffContent()
+        const before = JSON.stringify(compared.before, null, 2)
+        const after = JSON.stringify(compared.after, null, 2)
+        const lines = lineDiff(before, after)
+        if (lines === undefined) return h('div', { className: 'rp-note is-warn' }, t('req.formattedTooLarge'))
+        return h(React.Fragment, null,
+          h('div', { className: 'rp-hint' }, t('req.formattedDiffHint')),
+          h('pre', { className: 'rp-pre rp-diff' }, lines.map((line, index) => h('div', { key: index, className: `rp-diffline is-${line.type}` },
+            h('span', { className: 'rp-diffsign', 'aria-hidden': true }, line.type === 'add' ? '+' : line.type === 'del' ? '−' : ' '), revealed ? line.text : maskSecrets(line.text, unionSecrets)))))
+      }
+
+      const rawContent = () => {
+        if (currentBody === undefined || !currentBody.ok) return null
+        const text = revealed ? currentBody.text : maskSecrets(currentBody.text, currentBody.secrets ?? [])
+        return h('pre', { className: `rp-bodypre${wrap ? ' is-wrap' : ''}`, tabIndex: 0 }, text)
+      }
+
+      let content
+      if (bodies === null) content = h('div', { className: 'rp-hint' }, t('req.bodyLoading'))
+      else if (missing.length > 0) {
+        content = h(React.Fragment, null, missing.map(([entry, side]) => h('div', { key: side, className: 'rp-note is-warn', role: 'alert' },
+          t('req.bodyMissing', { side, reason: reasonOf(valueOf(entry)) }))))
+      } else if (tab === 'formatted') content = formattedContent()
+      else if (tab === 'diff') content = diffContent()
+      else content = rawContent()
+
+      return h(Modal, { label: t('req.compareTitle'), onClose, className: 'is-compare' },
+        h('div', { className: 'rp-modalhead' },
+          h('div', { className: 'rp-grow' },
+            h('h2', { className: 'rp-modaltitle' }, t('req.compareTitle')),
+            h('div', { className: 'rp-hint' }, t('req.compareHint'))),
+          h('button', { type: 'button', className: 'rp-btn is-ghost is-icon', 'aria-label': t('close'), title: t('close'), onClick: onClose }, h(Icon, { name: 'x' }))),
+        h('div', { className: 'rp-cmpwho-wrap' }, who(a, 'A'), who(b, 'B')),
+        tools,
+        tabs,
+        h('div', { className: 'rp-comparebody' }, content))
+    }
+
     /** Logged requests, newest first; a row opens to what was added, what the gateway answered, and why it may have refused. */
-    function RequestList({ ui, entries, rules, enabled, onPause, showWhere }) {
+    function RequestList({ ui, entries, rules, enabled, onPause, showWhere, selected = [], onSelect }) {
       const { t, lang } = ui
       const [open, setOpen] = React.useState(() => new Set())
       const toggle = id => setOpen((current) => {
@@ -2319,6 +2849,9 @@ window.__ModuleLoader__.load({
         const failed = entry.networkError !== undefined || (entry.status !== undefined && entry.status >= 400)
         const applied = entry.changes.length + (entry.moreChanges ?? 0)
         const isOpen = open.has(entry.id)
+        const picked = selected.includes(entry.id)
+        const canPick = picked || selected.length < 2
+        const bodyState = entry.bodyState ?? 'none'
         let tag
         if (entry.failed !== undefined) tag = h('span', { className: 'rp-reqtag is-warn' }, t('req.notApplied'))
         else if (entry.paused) tag = h('span', { className: 'rp-reqtag is-warn' }, t('req.paused'))
@@ -2328,17 +2861,27 @@ window.__ModuleLoader__.load({
         const status = entry.aborted === true ? t('req.aborted') : entry.networkError !== undefined ? t('req.networkError') : entry.status === undefined ? '…' : String(entry.status)
         const channel = channelOfRequest(ui.channels, entry)
         const mentions = mentionedFields(entry)
+        const protocol = requestProtocolOf(ui, entry)
+        const protocolLabel = t('protocol.line', { text: protocolText(t, protocol) })
         return h('div', { key: entry.id, className: 'rp-req' },
-          h('button', { type: 'button', className: 'rp-reqhead', 'aria-expanded': isOpen, onClick: () => toggle(entry.id) },
-            h('span', { className: `rp-code-badge${failed ? ' is-bad' : entry.status === undefined ? '' : ' is-ok'}` }, status),
-            h('span', { className: 'rp-reqmodel' }, entry.model ?? t('req.noModel')),
-            h('span', { className: 'rp-reqwhere' }, showWhere ? (channel?.name ?? `${entry.host}${entry.path}`) : ''),
-            tag,
-            h('span', { className: 'rp-reqtime', title: clock(lang, entry.at) }, ago(lang, entry.at, now)),
-            h('span', { className: 'rp-chev' }, h(Icon, { name: 'chevron', size: 14 }))),
+          h('div', { className: 'rp-reqrow' },
+            h('label', { className: 'rp-reqpick', title: t('req.select') },
+              h('input', { type: 'checkbox', checked: picked, disabled: !canPick, onChange: () => onSelect?.(entry.id), 'aria-label': t('req.select') })),
+            h('button', { type: 'button', className: 'rp-reqhead', 'aria-expanded': isOpen, onClick: () => toggle(entry.id) },
+              h('span', { className: `rp-code-badge${failed ? ' is-bad' : entry.status === undefined ? '' : ' is-ok'}` }, status),
+              h('span', { className: 'rp-reqmodel' }, entry.model ?? t('req.noModel')),
+              h('span', { className: 'rp-reqproto', title: protocolLabel }, t(`protocol.format.${protocol.format ?? 'unknown'}`)),
+              h('span', { className: 'rp-reqwhere' }, showWhere ? (channel?.name ?? `${entry.host}${entry.path}`) : ''),
+              tag,
+              h('span', { className: 'rp-reqtime', title: clock(lang, entry.at) }, ago(lang, entry.at, now)),
+              h('span', { className: 'rp-chev' }, h(Icon, { name: 'chevron', size: 14 })))),
           isOpen ? h('div', { className: 'rp-reqbody' },
-            h('div', { className: 'rp-hint' }, `${entry.method} ${entry.host}${entry.path} · ${clock(lang, entry.at)}${entry.durationMs === undefined ? '' : ` · ${t('req.duration', { ms: entry.durationMs })}`}`),
+            h('div', { className: 'rp-hint' }, `${entry.method} ${entry.host}${entry.path} · ${clock(lang, entry.at)}${entry.durationMs === undefined ? '' : ` · ${t('req.duration', { ms: entry.durationMs })}`} · ${protocolLabel}`),
             entry.matched.length === 0 ? null : h('div', { className: 'rp-hint' }, `${t('req.matched')}: ${entry.matched.map(match => match.name || t('card.unnamed')).join(t('listSeparator'))}`),
+            h('div', { className: 'rp-reqbodytools' },
+              h('button', { type: 'button', className: 'rp-btn is-sm', disabled: bodyState !== 'kept', onClick: () => ui.openBody(entry) }, t('req.viewBody')),
+              bodyState === 'kept' ? null : h('span', { className: 'rp-hint' }, t('req.bodyUnavailable', { reason: t(`req.bodyState.${bodyState}`) }))),
+            Array.isArray(entry.headers) ? h(HeaderFold, { ui, entry }) : null,
             entry.failed === undefined ? null : h('div', { className: 'rp-note is-warn', role: 'alert' }, t('req.failed', { reason: entry.failed })),
             h(ChangeList, { ui, changes: entry.changes, more: entry.moreChanges ?? 0 }),
             h(Notes, { ui, skipped: entry.skipped, invalid: entry.invalid, rules }),
@@ -2365,6 +2908,21 @@ window.__ModuleLoader__.load({
       const format = t(`protocol.format.${protocol.format ?? 'unknown'}`)
       const extensions = protocol.extensions.length === 0 ? t('protocol.noExtensions') : protocol.extensions.map(id => t(`ext.short.${id}`)).join(t('listSeparator'))
       return `${format} · ${extensions}`
+    }
+
+    /** The request format a path names, when it is a known kind of model endpoint. */
+    function formatOfRequestPath(path) {
+      if (/\/messages\/?$/.test(path)) return 'anthropic'
+      if (/\/(?:chat\/completions|completions|responses)\/?$/.test(path)) return 'openai'
+      return undefined
+    }
+
+    /** What a logged request was read as: its channel's protocol, or the format its path names. */
+    function requestProtocolOf(ui, entry) {
+      const channel = channelOfRequest(ui.channels, entry)
+      const protocol = channel === undefined ? { extensions: [] } : protocolOf(channel, ui.draft?.protocols)
+      if (protocol.format !== undefined) return protocol
+      return { ...protocol, format: formatOfRequestPath(entry.path) }
     }
 
     /**
@@ -2415,7 +2973,7 @@ window.__ModuleLoader__.load({
     }
 
     /** One configured channel: where it sends, what it adds (preview), its parameters, and its recent requests. */
-    function ChannelDetail({ ui, channel, problemsBy, openIds, env, providers, names, recent, enabled, dirty, onPause }) {
+    function ChannelDetail({ ui, channel, problemsBy, openIds, env, providers, names, recent, enabled, dirty, onPause, selected, onSelect }) {
       const { t } = ui
       const own = ui.draft.rules.filter(rule => reaches(rule, channel))
       const mine = recent.filter(entry => channelOfRequest(ui.channels, entry)?.id === channel.id)
@@ -2452,7 +3010,7 @@ window.__ModuleLoader__.load({
             h('span', { className: 'rp-sectiontitle' }, t('detail.recent')),
             h('span', { className: 'rp-grow' }),
             mine.length === 0 ? null : h('button', { type: 'button', className: 'rp-link', onClick: () => ui.select('requests') }, t('detail.allRequests'), h(Icon, { name: 'chevron', size: 12 }))),
-          mine.length === 0 ? h('div', { className: 'rp-hint' }, t('detail.recentEmpty')) : h(RequestList, { ui, entries: mine.slice(0, CHANNEL_RECENT), rules: ui.draft.rules, enabled, onPause, showWhere: false })))
+          mine.length === 0 ? h('div', { className: 'rp-hint' }, t('detail.recentEmpty')) : h(RequestList, { ui, entries: mine.slice(0, CHANNEL_RECENT), rules: ui.draft.rules, enabled, onPause, showWhere: false, selected, onSelect })))
     }
 
     /** The parameters that reach no configured channel; each card names its own hosts, paths, and models. */
@@ -2469,7 +3027,7 @@ window.__ModuleLoader__.load({
           : h(CardList, { ui, rules, channel: undefined, problemsBy, openIds, model: undefined, env, providers, names }))
     }
 
-    function RequestsView({ ui, recent, endpoints, rules, enabled, onClear, onPause }) {
+    function RequestsView({ ui, recent, endpoints, rules, enabled, onClear, onPause, selected, onSelect }) {
       const { t } = ui
       const loose = endpoints.filter(endpoint => !ui.channels.some(channel => channel.host === endpoint.host && endpoint.path.startsWith(channel.basePath)))
       return h('div', { className: 'rp-detail' },
@@ -2486,7 +3044,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'rp-hint' }, `${pl(t, 'req.count', endpoint.count)}${endpoint.models.length === 0 ? '' : ` · ${endpoint.models.join(', ')}`}`)),
             h('button', { type: 'button', className: 'rp-btn is-sm', onClick: () => ui.ruleForEndpoint(endpoint) }, t('req.makeRule')))))),
         recent.length === 0 ? h('div', { className: 'rp-empty' }, h('div', { className: 'rp-emptyhead' }, h('div', { className: 'rp-emptytitle' }, t('req.emptyTitle')), h('div', { className: 'rp-hint' }, t('req.emptyHint'))))
-          : h(RequestList, { ui, entries: recent, rules, enabled, onPause, showWhere: true }))
+          : h(RequestList, { ui, entries: recent, rules, enabled, onPause, showWhere: true, selected, onSelect }))
     }
 
     const SAMPLE_BODY = { model: 'deepseek/deepseek-chat', messages: [{ role: 'user', content: 'Hello' }], stream: true, store: false }
@@ -2518,6 +3076,140 @@ window.__ModuleLoader__.load({
       while (i < a.length) out.push({ type: 'del', text: a[i++] })
       while (j < b.length) out.push({ type: 'add', text: b[j++] })
       return out
+    }
+
+    /** Whether two parsed JSON values are the same, regardless of object key order. */
+    function jsonEqual(a, b) {
+      if (a === b) return true
+      if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false
+      if (Array.isArray(a) || Array.isArray(b)) {
+        if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false
+        for (let i = 0; i < a.length; i++) if (!jsonEqual(a[i], b[i])) return false
+        return true
+      }
+      const aKeys = Object.keys(a)
+      const bKeys = Object.keys(b)
+      if (aKeys.length !== bKeys.length) return false
+      for (const key of aKeys) if (!Object.hasOwn(b, key) || !jsonEqual(a[key], b[key])) return false
+      return true
+    }
+
+    /** A canonical string for a JSON value, used to find equal array items cheaply. */
+    function jsonKey(value) {
+      if (value === null || typeof value !== 'object') return JSON.stringify(value)
+      if (Array.isArray(value)) return `[${value.map(jsonKey).join(',')}]`
+      return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${jsonKey(value[key])}`).join(',')}}`
+    }
+
+    /** At most this many cells in an LCS table; larger arrays fall back to comparing by position. */
+    const MAX_LCS_CELLS = 1000000
+
+    /** Index pairs of equal items aligned in order: a longest common subsequence of the two key lists. */
+    function lcsPairs(a, b) {
+      const n = a.length
+      const m = b.length
+      if (n === 0 || m === 0 || n * m > MAX_LCS_CELLS) return []
+      const table = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1))
+      for (let i = n - 1; i >= 0; i--) {
+        for (let j = m - 1; j >= 0; j--) table[i][j] = a[i] === b[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1])
+      }
+      const pairs = []
+      let i = 0
+      let j = 0
+      while (i < n && j < m) {
+        if (a[i] === b[j]) { pairs.push([i, j]); i++; j++ }
+        else if (table[i + 1][j] >= table[i][j + 1]) i++
+        else j++
+      }
+      return pairs
+    }
+
+    /**
+     * What changed between two parsed JSON values, one item per JSON path: `add`, `remove`, or `change`.
+     * Unchanged fields produce nothing. Array items are aligned as a sequence, so an insertion is one addition.
+     */
+    function jsonDiff(before, after) {
+      const changes = []
+      const push = (path, kind, from, to) => changes.push({ path, kind, before: from, after: to })
+
+      const array = (a, b, path) => {
+        const keysA = a.map(jsonKey)
+        const keysB = b.map(jsonKey)
+        let prefix = 0
+        while (prefix < a.length && prefix < b.length && keysA[prefix] === keysB[prefix]) prefix++
+        let suffix = 0
+        while (suffix < a.length - prefix && suffix < b.length - prefix && keysA[a.length - 1 - suffix] === keysB[b.length - 1 - suffix]) suffix++
+        const pairs = lcsPairs(keysA.slice(prefix, a.length - suffix), keysB.slice(prefix, b.length - suffix))
+        const matches = []
+        for (let k = 0; k < prefix; k++) matches.push([k, k])
+        for (const [x, y] of pairs) matches.push([prefix + x, prefix + y])
+        for (let k = 0; k < suffix; k++) matches.push([a.length - suffix + k, b.length - suffix + k])
+        const block = (fromA, toA, fromB, toB) => {
+          const paired = Math.min(toA - fromA, toB - fromB)
+          for (let k = 0; k < paired; k++) walk(a[fromA + k], b[fromB + k], `${path}[${fromB + k}]`)
+          for (let k = paired; k < toA - fromA; k++) push(`${path}[${fromA + k}]`, 'remove', a[fromA + k], undefined)
+          for (let k = paired; k < toB - fromB; k++) push(`${path}[${fromB + k}]`, 'add', undefined, b[fromB + k])
+        }
+        let atA = 0
+        let atB = 0
+        for (const [x, y] of matches) {
+          block(atA, x, atB, y)
+          atA = x + 1
+          atB = y + 1
+        }
+        block(atA, a.length, atB, b.length)
+      }
+
+      const walk = (a, b, path) => {
+        if (jsonEqual(a, b)) return
+        if (Array.isArray(a) && Array.isArray(b)) return array(a, b, path)
+        if (a !== null && b !== null && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+          const keys = [...Object.keys(a), ...Object.keys(b).filter(key => !Object.hasOwn(a, key))]
+          for (const key of keys) {
+            const next = path === '' ? key : `${path}.${key}`
+            if (!Object.hasOwn(b, key)) push(next, 'remove', a[key], undefined)
+            else if (!Object.hasOwn(a, key)) push(next, 'add', undefined, b[key])
+            else walk(a[key], b[key], next)
+          }
+          return
+        }
+        push(path === '' ? '$' : path, 'change', a, b)
+      }
+      walk(before, after, '')
+      return changes
+    }
+
+    /** Hide the environment values a rule put in a text; values too short to tell apart safely are left. */
+    function maskSecrets(text, secrets) {
+      const values = new Set()
+      for (const secret of secrets ?? []) {
+        if (typeof secret !== 'string' || secret.length < 4) continue
+        values.add(secret)
+        const escaped = JSON.stringify(secret).slice(1, -1)
+        if (escaped.length >= 4) values.add(escaped)
+      }
+      let out = text
+      for (const value of [...values].sort((a, b) => b.length - a.length)) out = out.split(value).join('••••')
+      return out
+    }
+
+    /**
+     * Compare two sent body texts. Both JSON: path changes; JSON-equal bodies whose texts differ are called out as
+     * such. Anything else falls back to a line comparison.
+     */
+    function parseJsonText(text) {
+      try { return { ok: true, value: JSON.parse(text) } } catch { return { ok: false } }
+    }
+
+    function compareBodies(before, after) {
+      const beforeParsed = parseJsonText(before)
+      const afterParsed = parseJsonText(after)
+      if (beforeParsed.ok && afterParsed.ok) {
+        if (jsonEqual(beforeParsed.value, afterParsed.value)) return { kind: 'json', same: true, sameText: before === after, before: beforeParsed.value, after: afterParsed.value }
+        return { kind: 'json', same: false, before: beforeParsed.value, after: afterParsed.value, changes: jsonDiff(beforeParsed.value, afterParsed.value) }
+      }
+      if (before === after) return { kind: 'text', same: true }
+      return { kind: 'text', same: false, lines: lineDiff(before, after) }
     }
 
     function DiffView({ ui, before, after }) {
@@ -2857,6 +3549,15 @@ window.__ModuleLoader__.load({
       const [recent, setRecent] = React.useState({ recent: [], endpoints: [] })
       const [confirm, setConfirm] = React.useState(null)
       const [channels, setChannels] = React.useState(null)
+      const [selectedIds, setSelectedIds] = React.useState([])
+      const [inspect, setInspect] = React.useState(null)
+      const selectedEntries = React.useMemo(() => selectedIds.map(id => recent.recent.find(entry => entry.id === id)).filter(entry => entry !== undefined), [selectedIds, recent.recent])
+      React.useEffect(() => {
+        setSelectedIds((current) => {
+          const next = current.filter(id => recent.recent.some(entry => entry.id === id))
+          return next.length === current.length ? current : next
+        })
+      }, [recent.recent])
       const alive = React.useRef(true)
       const loadSeq = React.useRef(0)
       const checkSeq = React.useRef(0)
@@ -3210,7 +3911,20 @@ window.__ModuleLoader__.load({
           show({ kind: 'warn', text: describe(error) })
         }
       }
-      const clearRecent = () => post('clearRecent', {}).then(value => setRecent(value), error => show({ kind: 'warn', text: describe(error) }))
+      const clearRecent = () => post('clearRecent', {}).then((value) => {
+        setRecent(value)
+        setSelectedIds([])
+        setInspect(null)
+      }, error => show({ kind: 'warn', text: describe(error) }))
+      const toggleSelected = (id) => setSelectedIds((current) => {
+        if (current.includes(id)) return current.filter(item => item !== id)
+        if (current.length >= 2) return current
+        return [...current, id]
+      })
+      const openCompare = () => {
+        if (selectedEntries.length !== 2) return
+        setInspect({ kind: 'compare', entries: selectedEntries })
+      }
       /** Dry-run a sample request; `useDraft` applies the unsaved rules, and `enabled` overrides the pause switch for a preview. */
       const dryRun = ({ url, body, session, useDraft, enabled }) => {
         const base = useDraft ? draftRef.current : undefined
@@ -3262,6 +3976,7 @@ window.__ModuleLoader__.load({
         endpoints: recent.endpoints,
         channels: channelList,
         updateRule, setProtocol, setForm, deleteRule, duplicateRule, swapRules, ruleForEndpoint, dryRun, addFromPreset, select,
+        openBody: entry => setInspect({ kind: 'body', entry }),
         toggleOpen: id => setOpenIds(ids => (ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id])),
       }
 
@@ -3282,8 +3997,8 @@ window.__ModuleLoader__.load({
         const shared = { ui, problemsBy, openIds, env: checked.env, providers, names }
         let detail
         if (current === null) detail = h('div', { className: 'rp-skeleton', 'aria-busy': true }, h('span'), h('span'))
-        else if (channel !== undefined) detail = h(ChannelDetail, { key: channel.id, ...shared, channel, recent: recent.recent, enabled: server.enabled, dirty, onPause: () => toggleMaster(false) })
-        else if (current === 'requests') detail = h(RequestsView, { ui, recent: recent.recent, endpoints: recent.endpoints, rules, enabled: server.enabled, onClear: clearRecent, onPause: () => toggleMaster(false) })
+        else if (channel !== undefined) detail = h(ChannelDetail, { key: channel.id, ...shared, channel, recent: recent.recent, enabled: server.enabled, dirty, onPause: () => toggleMaster(false), selected: selectedIds, onSelect: toggleSelected })
+        else if (current === 'requests') detail = h(RequestsView, { ui, recent: recent.recent, endpoints: recent.endpoints, rules, enabled: server.enabled, onClear: clearRecent, onPause: () => toggleMaster(false), selected: selectedIds, onSelect: toggleSelected })
         else if (current === 'try') detail = h(TryView, { ui, dirty, rules, defaultUrl: recent.endpoints[0] === undefined ? undefined : `${recent.endpoints[0].scheme ?? 'https'}://${recent.endpoints[0].host}${recent.endpoints[0].path}`, defaultModel: recent.endpoints[0]?.models[0] })
         else detail = h(OtherDetail, { ...shared, rules: others })
         body = h(React.Fragment, null,
@@ -3301,6 +4016,12 @@ window.__ModuleLoader__.load({
             h(Nav, { ui, sel: current, onSelect: select, channelsState: channels, rules, otherCount: others.length, recent: recent.recent }),
             detail))
       }
+
+      const compareBar = selectedEntries.length === 0 ? null : h('div', { className: 'rp-comparebar', role: 'region', 'aria-label': t('req.compareBarLabel') },
+        h('span', { className: 'rp-comparecount' }, t('req.selected', { n: selectedEntries.length })),
+        selectedEntries.length < 2 ? h('span', { className: 'rp-hint' }, t('req.compareHint')) : null,
+        h('button', { type: 'button', className: 'rp-btn is-primary is-sm', disabled: selectedEntries.length !== 2, onClick: openCompare }, t('req.compare')),
+        h('button', { type: 'button', className: 'rp-btn is-ghost is-sm', onClick: () => setSelectedIds([]) }, t('req.clearSelection')))
 
       return h('div', { className: 'rp' },
         h('style', null, CSS),
@@ -3325,6 +4046,7 @@ window.__ModuleLoader__.load({
               ]))),
           h(UpdateBanner, { ui, update }),
           body,
+          compareBar,
           h(UpdateFooter, { ui, update })),
         h('div', { className: 'rp-dock' },
           notice === null ? null : h('div', { className: `rp-toast${notice.kind === 'warn' ? ' is-warn' : ''}`, role: notice.kind === 'warn' ? 'alert' : 'status' },
@@ -3340,7 +4062,10 @@ window.__ModuleLoader__.load({
                 h('strong', null, t('save.unsaved')),
                 blockers.length > 0 ? h('span', { className: 'is-bad' }, pl(t, 'save.blocked', blockers.length)) : h('span', null, building.size > 0 ? t('save.building') : t('save.hint'))),
               h('button', { type: 'button', className: 'rp-onbar', disabled: saving, onClick: () => setConfirm('discard') }, t('save.discard')),
-              h('button', { type: 'button', className: 'rp-onbar is-primary', disabled: !canSave, onClick: () => save(false) }, saving ? t('save.saving') : t('save.save')))) : null))
+              h('button', { type: 'button', className: 'rp-onbar is-primary', disabled: !canSave, onClick: () => save(false) }, saving ? t('save.saving') : t('save.save')))) : null),
+        inspect === null ? null
+          : inspect.kind === 'body' ? h(BodyDialog, { key: `body-${inspect.entry.id}`, ui, entry: inspect.entry, onClose: () => setInspect(null) })
+            : h(CompareDialog, { key: `compare-${inspect.entries.map(entry => entry.id).join('-')}`, ui, entries: inspect.entries, onClose: () => setInspect(null) }))
     }
 
     /**

@@ -6,14 +6,13 @@
  * object and whose URL looks like a model endpoint or is a path a rule names; everything else passes straight through. An
  * internal failure never stops a request: it is sent unchanged and the failure is shown in the request log.
  */
-import { applyRules, invalidTargets, requestModel, rulesFor, targetsUrl } from './rules.js'
+import { Buffer } from 'node:buffer'
+import { CREDENTIAL_HEADERS, applyRules, invalidTargets, requestModel, rulesFor, targetsUrl } from './rules.js'
 
 /** The header the DeepSeek adapter sets to the dsh session id; `{{session}}` uses it when present. */
 export const SESSION_HEADER = 'x-deepseek-harness-session-id'
-/** Bodies longer than this many characters are not read (attachments inline as base64 can be that large). */
-export const MAX_PARSE_CHARS = 32 * 1024 * 1024
-/** Bodies of requests no rule matches are logged only up to this many characters. */
-export const MAX_OBSERVE_CHARS = 1024 * 1024
+/** The most sent-body text the request log keeps across all requests, and the most one body may have, in UTF-8 bytes. */
+export const MAX_BODY_BYTES = 32 * 1024 * 1024
 /** How much of a non-2xx response body is kept for the request log. */
 export const ERROR_TEXT_CHARS = 2048
 const VALUE_TEXT_CHARS = 300
@@ -23,6 +22,20 @@ const MAX_MODELS_PER_ENDPOINT = 10
 
 const isObject = value => typeof value === 'object' && value !== null && !Array.isArray(value)
 const hasRequest = input => typeof Request !== 'undefined' && input instanceof Request
+
+/**
+ * The headers the plugin saw, as a list the page can show: the name and value, whether a parameter set it, and
+ * whether its value is sensitive. A credential header is always sensitive; any header whose value holds an
+ * environment value a rule used is sensitive too.
+ */
+function headersOf(headers, setNames, secrets) {
+  return [...headers].map(([name, value]) => ({
+    name,
+    value,
+    set: setNames.has(name.toLowerCase()),
+    secret: CREDENTIAL_HEADERS.has(name.toLowerCase()) || secrets.some(secret => secret !== '' && value.includes(secret)),
+  }))
+}
 
 /**
  * @param {RequestInfo | URL} input - the first argument of `fetch`.
@@ -85,25 +98,60 @@ function valueText(value) {
 /**
  * Create the fetch wrapper and its request log.
  * @param {{ getConfig: () => { enabled: boolean, rules: object[] }, beforeRequest?: () => Promise<void>,
- *   env?: Record<string, string | undefined>, now?: () => number, target?: { fetch: typeof fetch }, maxRecent?: number }} options -
+ *   env?: Record<string, string | undefined>, now?: () => number, target?: { fetch: typeof fetch }, maxRecent?: number,
+ *   maxBodyBytes?: number }} options -
  *   where the current rules come from (read on every request), a hook awaited before the rules are read on each POST
  *   (the host reloads rules changed on disk there; a rejection is ignored), the environment `{{env:NAME}}` reads, the clock,
- *   the object whose `fetch` is wrapped, and how many requests the log keeps.
+ *   the object whose `fetch` is wrapped, how many requests the log keeps, and the total body-text budget in bytes.
  * @returns {{ install: () => void, uninstall: () => void, recent: () => object[], endpoints: () => object[],
- *   clearRecent: () => void }} `install` wraps `target.fetch`; `uninstall` restores it when the wrapper is still the outermost
- *   one and otherwise turns the wrapper into a pass-through; `recent` lists the logged requests newest first;
- *   `endpoints` lists the model endpoints seen; `clearRecent` empties the log and keeps the endpoints.
+ *   body: (id: number) => { text: string, secrets: string[] } | undefined, clearRecent: () => void }} `install` wraps
+ *   `target.fetch`; `uninstall` restores it when the wrapper is still the outermost one and otherwise turns the wrapper
+ *   into a pass-through; `recent` lists the logged requests newest first without their body text; `body` gives one
+ *   request's sent body and the environment values it may contain; `endpoints` lists the model endpoints seen;
+ *   `clearRecent` empties the log and keeps the endpoints.
  */
-export function createInterceptor({ getConfig, beforeRequest = async () => {}, env = process.env, now = Date.now, target = globalThis, maxRecent = 50 }) {
+export function createInterceptor({ getConfig, beforeRequest = async () => {}, env = process.env, now = Date.now, target = globalThis, maxRecent = 50, maxBodyBytes = MAX_BODY_BYTES }) {
   let original
   let active = false
   let seq = 0
   const log = []
   const endpoints = new Map()
+  const bodies = new Map()
+  let bodyBytes = 0
+
+  /** Forget a request's kept body, if it still has one. */
+  const forgetBody = (id) => {
+    const record = bodies.get(id)
+    if (record === undefined) return
+    bodies.delete(id)
+    bodyBytes -= record.bytes
+  }
+
+  /**
+   * Keep the exact text a request was handed to fetch with, within the body budget. The oldest kept bodies are
+   * released first; their records stay and say so.
+   */
+  const keepBody = (entry, text, secrets) => {
+    const bytes = Buffer.byteLength(text, 'utf8')
+    if (bytes > maxBodyBytes) {
+      entry.bodyState = 'too-large'
+      return
+    }
+    while (bodyBytes + bytes > maxBodyBytes) {
+      const oldest = log.find(item => bodies.has(item.id))
+      if (oldest === undefined) break
+      forgetBody(oldest.id)
+      oldest.bodyState = 'released'
+    }
+    bodies.set(entry.id, { text, secrets: [...new Set(secrets)].filter(secret => typeof secret === 'string' && secret !== ''), bytes })
+    bodyBytes += bytes
+    entry.bodyState = 'kept'
+    entry.bodyBytes = bytes
+  }
 
   const remember = (entry, url, model) => {
     log.push(entry)
-    if (log.length > maxRecent) log.shift()
+    if (log.length > maxRecent) forgetBody(log.shift().id)
     const key = `${url.host}${url.pathname}`
     let endpoint = endpoints.get(key)
     if (endpoint === undefined) {
@@ -135,8 +183,18 @@ export function createInterceptor({ getConfig, beforeRequest = async () => {}, e
     const { modelEndpoint, rules } = rulesFor(config, url)
     if (!modelEndpoint && !rules.some(rule => targetsUrl(rule, url))) return { input, init }
     const text = await bodyTextOf(input, init)
-    // A request no rule can touch is read only to log it, so a large one (attachments inline as base64) is skipped.
-    if (text === undefined || text.length > (rules.some(rule => targetsUrl(rule, url)) ? MAX_PARSE_CHARS : MAX_OBSERVE_CHARS)) return { input, init }
+    if (text === undefined) return { input, init }
+    if (Buffer.byteLength(text, 'utf8') > maxBodyBytes) {
+      // Too large to read and keep: remember that it went out, without its body.
+      const entry = { id: ++seq, at: now(), method, host: url.host, path: url.pathname, model: undefined, paused: !config.enabled, matched: [], changed: false, changes: [], skipped: [], bodyState: 'too-large' }
+      try {
+        entry.headers = headersOf(new Headers(init?.headers ?? (hasRequest(input) ? input.headers : undefined)), new Set(), [])
+      } catch {
+        entry.headers = []
+      }
+      remember(entry, url, undefined)
+      return { input, init, entry }
+    }
     let body
     try {
       body = JSON.parse(text)
@@ -148,24 +206,37 @@ export function createInterceptor({ getConfig, beforeRequest = async () => {}, e
     const model = requestModel(body, url)
     const entry = { id: ++seq, at: now(), method, host: url.host, path: url.pathname, model, paused: !config.enabled, matched: [], changed: false, changes: [], skipped: [] }
     remember(entry, url, model)
+    let headers
+    let seenHeaders = []
     try {
-      const headers = new Headers(init?.headers ?? (hasRequest(input) ? input.headers : undefined))
+      headers = new Headers(init?.headers ?? (hasRequest(input) ? input.headers : undefined))
+      seenHeaders = headersOf(headers, new Set(), [])
       const result = applyRules({ ...config, rules }, { url, body }, { env, session: headers.get(SESSION_HEADER) ?? undefined })
       entry.matched = result.matched
       entry.invalid = invalidTargets({ rules }, url, model)
       entry.skipped = result.skipped.map(({ rule, kind, path, reason, detail }) => ({ rule, kind, path, reason, detail }))
       entry.changes = result.changes.slice(0, MAX_CHANGES_PER_ENTRY).map(change => ({ rule: change.rule, kind: change.kind, path: change.path, value: valueText(change.value), secret: change.secret === true }))
       if (result.changes.length > MAX_CHANGES_PER_ENTRY) entry.moreChanges = result.changes.length - MAX_CHANGES_PER_ENTRY
-      if (!result.changed) return { input, init, entry, secrets: result.secrets }
+      const setNames = new Set(Object.keys(result.headers.set).map(name => name.toLowerCase()))
+      if (!result.changed) {
+        keepBody(entry, text, result.secrets)
+        entry.headers = headersOf(headers, setNames, result.secrets)
+        return { input, init, entry, secrets: result.secrets }
+      }
       for (const name of result.headers.remove) headers.delete(name)
       for (const [name, value] of Object.entries(result.headers.set)) headers.set(name, value)
       // The body length changes, so a declared length would be wrong; fetch computes it again.
       headers.delete('content-length')
       entry.changed = true
-      return { input, init: { ...init, headers, body: JSON.stringify(result.body) }, entry, secrets: result.secrets }
+      const sentText = JSON.stringify(result.body)
+      keepBody(entry, sentText, result.secrets)
+      entry.headers = headersOf(headers, setNames, result.secrets)
+      return { input, init: { ...init, headers, body: sentText }, entry, secrets: result.secrets }
     } catch (error) {
       entry.changed = false
       entry.failed = error instanceof Error ? error.message : String(error)
+      keepBody(entry, text, [])
+      entry.headers = seenHeaders
       return { input, init, entry }
     }
   }
@@ -221,8 +292,14 @@ export function createInterceptor({ getConfig, beforeRequest = async () => {}, e
     },
     recent: () => log.map(entry => structuredClone(entry)).reverse(),
     endpoints: () => [...endpoints.values()].map(endpoint => structuredClone(endpoint)).sort((a, b) => b.lastAt - a.lastAt),
+    body(id) {
+      const record = bodies.get(id)
+      return record === undefined ? undefined : { text: record.text, secrets: [...record.secrets] }
+    },
     clearRecent() {
       log.length = 0
+      bodies.clear()
+      bodyBytes = 0
     },
   }
 }

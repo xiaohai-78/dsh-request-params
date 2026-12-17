@@ -68,6 +68,53 @@ test('the request diff does not show the field before an added one as changed', 
   assert.deepEqual(lineDiff(before, JSON.stringify({ model: 'm' }, null, 2)).filter(line => line.type === 'del').map(line => line.text.trim()), ['"store": false'])
 })
 
+test('JSON differences are by path, with arrays aligned as a sequence', () => {
+  const { jsonEqual, jsonDiff } = extract('/** Whether two parsed JSON values are the same', '/** Hide the environment values a rule put in a text', '{ jsonEqual, jsonDiff }')
+  assert.equal(jsonEqual({ a: 1, b: [2, { c: 3 }] }, { b: [2, { c: 3 }], a: 1 }), true)
+  assert.equal(jsonEqual({ a: 1 }, { a: '1' }), false)
+  const changes = jsonDiff(
+    { model: 'a', messages: [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'x' }] },
+    { model: 'b', messages: [{ role: 'user', content: 'hi' }, { role: 'assistant', content: 'x' }, { role: 'user', content: 'new' }], stream: true },
+  )
+  assert.deepEqual(changes.map(change => [change.kind, change.path]), [['change', 'model'], ['add', 'messages[2]'], ['add', 'stream']])
+  assert.deepEqual(jsonDiff({ items: [{ id: 1 }, { id: 2 }] }, { items: [{ id: 0 }, { id: 1 }, { id: 2 }] }).map(change => [change.kind, change.path]), [['add', 'items[0]']])
+  assert.deepEqual(jsonDiff({ a: { x: 1, y: 2 } }, { a: { x: 1, y: 3 } }).map(change => [change.kind, change.path]), [['change', 'a.y']])
+  assert.deepEqual(jsonDiff([1, 2, 3], [1, 3]).map(change => [change.kind, change.path]), [['remove', '[1]']])
+})
+
+test('masking hides environment values, including JSON-escaped ones, but leaves short ones alone', () => {
+  const maskSecrets = extract('/** Hide the environment values a rule put in a text', 'function DiffView', 'maskSecrets')
+  assert.equal(maskSecrets('{"user":"top-secret","copy":"top-secret"}', ['top-secret']), '{"user":"••••","copy":"••••"}')
+  assert.equal(maskSecrets('{"a":"ab"}', ['ab']), '{"a":"ab"}')
+  assert.equal(maskSecrets('{"user":"long\\"secret"}', ['long"secret']), '{"user":"••••"}')
+})
+
+test('a JSON-equal body with different text is told apart from no difference, and non-JSON falls back to lines', () => {
+  const compareBodies = extract('const MAX_DIFF_LINES', 'function DiffView', 'compareBodies')
+  const same = compareBodies('{"a":1}', '{"a":1}')
+  assert.deepEqual([same.kind, same.same, same.sameText], ['json', true, true])
+  assert.deepEqual(same.before, { a: 1 })
+  const spaced = compareBodies('{"a":1}', '{ "a": 1 }')
+  assert.deepEqual([spaced.same, spaced.sameText], [true, false])
+  const changed = compareBodies('{"a":1}', '{"a":2}')
+  assert.equal(changed.same, false)
+  assert.deepEqual(changed.changes.map(change => [change.kind, change.path]), [['change', 'a']])
+  const lines = compareBodies('hello\nworld', 'hello\nthere')
+  assert.equal(lines.kind, 'text')
+  assert.ok(lines.lines.some(line => line.type === 'add' && line.text === 'there'))
+})
+
+test('the JSON fold paths and the protocol a request path names are derived correctly', () => {
+  const jsonContainerPaths = extract('function jsonContainerPaths', 'function JsonNode', 'jsonContainerPaths')
+  assert.deepEqual([...jsonContainerPaths({ a: [{ b: 1 }], c: {} })].sort(), ['$', '$."a"', '$."a"[0]', '$."c"'].sort())
+  assert.equal(jsonContainerPaths(1).size, 0)
+  const formatOfRequestPath = extract('function formatOfRequestPath', 'function requestProtocolOf', 'formatOfRequestPath')
+  assert.equal(formatOfRequestPath('/v1/messages'), 'anthropic')
+  assert.equal(formatOfRequestPath('/v1/chat/completions'), 'openai')
+  assert.equal(formatOfRequestPath('/v1/responses'), 'openai')
+  assert.equal(formatOfRequestPath('/v1/embeddings'), undefined)
+})
+
 test('a gateway error is matched to the fields a rule set, by whole words', () => {
   const mentionedFields = extract('/** Fields a rule set that the gateway', '/** Logged requests, newest first', 'mentionedFields')
   const entry = (errorText, ...paths) => ({ errorText, changes: paths.map(path => ({ kind: 'set', path })) })

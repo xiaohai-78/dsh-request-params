@@ -21,7 +21,9 @@ Each *parameter* belongs to a channel (or names its own hosts, models, and paths
 - **See what will be sent.** **Added when sending** shows, as JSON, what the channel's parameters add to a request for the model you pick, including unsaved edits. Nothing is sent.
 - **Pick providers, do not hand-write JSON.** **Provider routing** is one list: search providers (the ones that serve the previewed model come first, with price and uptime), put them in order, decide whether other providers may be used, exclude some, sort, require zero data retention, add fallback models; price caps, quantization, an allow list, and speed preferences are under **More conditions**. A provider that does not serve the model is flagged, and a list that would fail with "No endpoints found" is called out before you save.
 - **See what happened after.** Each channel shows its recent requests: the status, what was added, and, when the gateway refused, what it said. **Request log** has every model request dsh sent.
-- **Safe by default.** Core fields (`messages`, `tools`, `model`, …) and credential headers (`Authorization`, `x-api-key`, …) cannot be changed. Secrets come from environment variables (`{{env:NAME}}`) and are never shown. If something goes wrong while applying a parameter, the request goes out unchanged instead of failing.
+- **Read the sent body.** Expand a request and choose **View sent body**. It opens on a foldable, formatted JSON view with **Collapse all** and **Expand all**; the **Raw text** tab is the exact text, with its own whitespace, that was handed to `fetch` after the parameters were applied. **Copy raw text** and **Copy formatted JSON** copy the two forms. Every request also names its protocol. **Request headers** (folded by default) lists the headers the plugin saw, marks the ones a parameter set, and masks credentials and environment values until you show them.
+- **Compare two request bodies.** Tick two requests, in one channel or across channels, and choose **Compare**. The dialog opens on both JSON bodies formatted and compared line by line, with added and removed lines marked; **Field differences** adds the JSON path view (added, removed, changed; array items aligned in order; unchanged fields folded), and **Sent text A/B** keeps the exact sent texts. A JSON-equal body with a different text (spacing or key order) is called out separately, and so is a body that is no longer kept.
+- **Safe by default.** Core fields (`messages`, `tools`, `model`, …) and credential headers (`Authorization`, `x-api-key`, …) cannot be changed. Secrets come from environment variables (`{{env:NAME}}`); request headers and bodies mask them by default and show them only when you reveal them. If something goes wrong while applying a parameter, the request goes out unchanged instead of failing.
 - **One hook for the usual channels.** The official DeepSeek endpoint and the OpenAI-compatible and Anthropic-compatible channels of `llm-pi-ai` (OpenRouter, a self-hosted vLLM, an enterprise gateway) all go through the same `fetch` hook; see Compatibility for what was verified.
 - **Updates in one click.** The page tells you when a newer version of this plugin is out and installs it with DSH's own installer after you confirm.
 - **Everyday comforts.** A switch pauses everything at once. Unsaved edits survive leaving the page, and Ctrl/⌘ + S saves. Deleting can be undone. A rules file changed elsewhere is detected instead of overwritten. Parameters export to and import from JSON. English and Chinese, light and dark, down to phone width. If the page itself fails to draw, it shows the error and **Reload** instead of an empty panel.
@@ -65,6 +67,7 @@ To try a checkout, use `link:/path/to/dsh-request-params` instead of the name.
    Pick an OpenRouter model in the composer.
 2. Open **Request Params** and pick the **openrouter** channel. Click **Provider routing**, type a provider such as `deepseek` and press Enter, set **Other providers** to **Never** if no other provider may serve the request, and press **Save** (or Ctrl/⌘ + S). **Added when sending** shows the `provider` object; put the model you use in its **Model** box, and if a provider is flagged as not serving it, pick another provider or model.
 3. Send a message. The channel's **Recent requests** shows what was added and the gateway's status.
+4. Expand a request to see what was added; choose **View sent body** to read the sent JSON formatted (with **Raw text** for the exact text), or tick two requests and choose **Compare**.
 
 <p align="center">
   <picture>
@@ -98,6 +101,8 @@ Which kinds a channel offers first follows what it reads (see **What a channel r
 
 Under its address, each channel shows its protocol: the request format it reads and the extra fields it reads on top.
 
+Each request record shows the protocol it was read with: its channel's format and extensions, or the format its path names when it belongs to no channel.
+
 - **Worked out for you**: the format comes from the channel's `api` setting in `llm-pi-ai` (`openai-completions`, `anthropic-messages`, …), from the official DeepSeek channels (Anthropic), from the hosted service, or from the paths of the requests seen. Hosted services are recognized by their address: openrouter.ai (OpenRouter fields), helicone.ai, gateway.ai.cloudflare.com, and api.openai.com.
 - **Yours to correct**: **Change** sets the format and ticks the fields the endpoint reads. The common case is a gateway of your own that speaks OpenRouter's protocol: tick **OpenRouter fields**, and provider routing, reasoning effort, and app attribution come first on that channel. The setting is saved with the parameters under the endpoint's host and base path; **Use what was detected** removes it.
 - **What it changes**: only which kinds come first and how sure the catalog hints are. Requests are sent as the parameters say, whatever the protocol.
@@ -128,7 +133,7 @@ When several parameters apply to one request they run from top to bottom, and a 
 - `Authorization`, `x-api-key`, `api-key`, `x-goog-api-key`, `Cookie`, `Host`, and the headers that frame the request (`Content-Length`, `Content-Type`, …) can never be changed.
 - A parameter with a problem is not applied, and the page shows what is wrong. If applying parameters fails while a request is being sent, the request goes out unchanged and the log says so.
 - Parameters are stored on your machine in `<profile>/.dsh-request-params/config.json`. Nothing is sent anywhere because of them.
-- The request log lives in memory only (the last 50 requests; cleared on restart). It holds the model, the address, and the changes made; for a failed request it also keeps the first 2 KB of the gateway's answer, which can quote the request. It never holds the conversation itself. Values from environment variables appear as "not shown", and are replaced with `[env]` if the gateway's answer quotes them.
+- The request log lives in memory only (the last 50 requests; cleared on restart). It keeps the model, the address, the changes made, the request headers the plugin saw, and the exact **sent body** — the text handed to `fetch` after the parameters were applied. All kept bodies share one 32 MiB budget: when it is full the oldest bodies are released first and their records say so, and a body over 32 MiB is not kept (its record says that too). Clearing the log or restarting removes them; bodies are never written to disk. Sensitive values (credential headers, and environment values in a body) are masked until you reveal them. For a failed request the log also keeps the first 2 KB of the gateway's answer, which can quote the request; environment values in it are replaced with `[env]`. The log shows only the text handed to `fetch` and the headers present then, not headers the runtime adds later.
 - The channel list comes from dsh's own channel list and settings (with secrets redacted), to show each channel's address and models; the page changes nothing there and stores nothing.
 - The page reaches the network for two things. OpenRouter's public catalog (`/providers`, `/models`, `/models/{id}/endpoints`) is read only while the page shows a provider routing parameter: the provider list, the providers that serve the previewed model, and fallback model suggestions; the provider list also works offline from a built-in copy. The update check asks the npm registry DSH is configured with for this plugin's latest version (see Updates). Neither sends a key or any content.
 
@@ -170,7 +175,7 @@ The page reads and writes `<profile>/.dsh-request-params/config.json`. You can a
 
 ## How it works
 
-dsh's model adapters send requests through the global `fetch`. This plugin wraps `fetch` once. For a POST request with a JSON body that looks like a model call (or that a rule names), it reads the body, applies the matching rules, and sends the changed request; every other request passes through untouched. Responses and streams are never read or changed (only the status, and a failed response's first 2 KB, are noted for the log). Uninstalling the plugin or pausing it puts everything back to what dsh sends by itself.
+dsh's model adapters send requests through the global `fetch`. This plugin wraps `fetch` once. For a POST request with a JSON body that looks like a model call (or that a rule names), it reads the body, applies the matching rules, and sends the changed request; the exact text it hands to `fetch`, and the headers it saw there, are what the request log keeps. Every other request passes through untouched. Responses and streams are never read or changed (only the status, and a failed response's first 2 KB, are noted for the log). Uninstalling the plugin or pausing it puts everything back to what dsh sends by itself.
 
 ## When a parameter does not seem to apply
 
@@ -181,6 +186,8 @@ dsh's model adapters send requests through the global `fetch`. This plugin wraps
 5. A note that a parameter *has problems* or *uses an environment variable that is not set* says what to fix.
 6. If the gateway answers 4xx, open the request: the fields that were added are listed with the gateway's own message. **Pause all parameters** shows whether they are the cause. For OpenRouter, "No endpoints found" usually means the providers you allowed do not serve that model; the routing form flags them for the model in the preview.
 
+A request can have `messages` and no `tools`: DSH also sends helper requests, such as one to name the session, and those carry no tool definitions. The request log shows what that record carried; the conversation request for the same turn is a separate record.
+
 ## Compatibility and limits
 
 - Needs dsh with the web client and Node `^22.19.0 || >=24`. Tested with dsh 0.2.1-rc.2.
@@ -188,6 +195,7 @@ dsh's model adapters send requests through the global `fetch`. This plugin wraps
 - Applies to requests sent through the global `fetch`. A provider that captured its own `fetch` earlier would not be seen; the request log shows what the plugin saw.
 - A gateway may ignore or reject fields it does not know. OpenRouter ignores unsupported parameters unless `require_parameters` is on.
 - Limits: 100 parameters; per parameter, 64 KB of JSON each for the body fields and the defaults, and 40 headers.
+- Request log limits: 50 records; kept request bodies share 32 MiB, and the oldest are released first; a JSON body over 32 MiB is recorded without its body. The body shown is the text handed to `fetch` after parameters; request headers are only those the plugin saw at that call — not headers the runtime adds later.
 
 ## Uninstall
 
@@ -214,7 +222,7 @@ Before changing the plugin, read [AGENTS.md](AGENTS.md), [docs/requirements.md](
 
 | File | Role |
 |---|---|
-| `index.js` | Host plugin: wraps `fetch`, serves `POST /api/dsh-request-params` (`get`, `save`, `check`, `dryRun`, `preset`, `recent`, `clearRecent`, `resetDamaged`, `channels`, `orProviders`, `orModels`, `orEndpoints`, and the update actions `updateStatus`, `setUpdateCheck`, `dismissUpgraded`, `upgrade`, `upgradeStatus`, `cancelUpgrade`), reloads the rules when the file changes |
+| `index.js` | Host plugin: wraps `fetch`, serves `POST /api/dsh-request-params` (`get`, `save`, `check`, `dryRun`, `preset`, `recent`, `requestBody`, `clearRecent`, `resetDamaged`, `channels`, `orProviders`, `orModels`, `orEndpoints`, and the update actions `updateStatus`, `setUpdateCheck`, `dismissUpgraded`, `upgrade`, `upgradeStatus`, `cancelUpgrade`), reloads the rules when the file changes |
 | `rules.js` | Rule engine: validation, host/model/path matching, templates, applying rules to a body and headers |
 | `interceptor.js` | The `fetch` wrapper and the request log |
 | `presets.js` | Preset forms and the rules they build |
@@ -224,7 +232,7 @@ Before changing the plugin, read [AGENTS.md](AGENTS.md), [docs/requirements.md](
 | `update.js` | Version check helpers without DSH services: version comparison, how the profile depends on the package, the registries to ask, and the check that the registry's tarball address is this package's file on that registry |
 | `self-update.js` | The update actions: the check with its 12-hour cache, the switch and the note an upgrade leaves in `<profile>/.dsh-request-params/settings.json`, and the install through DSH's plugin manager (`installBundle`, `cancelInstall`, the `plugin-manager/install-state` progress) |
 | `openrouter.js` | OpenRouter catalog client with cache and offline fallback; `openrouter-providers.json` is the built-in provider list |
-| `client.js` | The web page (English and Chinese): channel list, preview, parameter cards, request log, dry run |
+| `client.js` | The web page (English and Chinese): channel list, preview, parameter cards, request log, body and header viewer, body comparison, dry run |
 | `test/` | `node --test` suites; `test/fixtures/` holds trimmed OpenRouter catalog answers |
 
 ### Tests

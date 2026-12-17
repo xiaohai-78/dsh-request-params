@@ -19,3 +19,11 @@ _Avoid_: endpoint, URL
 **Protocol**:
 What an address reads: a request format, and the extra fields it accepts on top of that format. It belongs to the address, so channels that share an address share one protocol.
 _Avoid_: API type
+
+**Sent body**:
+The exact request body text a model request hands to `fetch`, after parameters are applied.
+_Avoid_: original body, final body, raw body
+
+**Request record**:
+One model request the plugin saw: its channel, outcome, the changes applied, and the sent body while it is still kept.
+_Avoid_: entry, log item

@@ -85,7 +85,31 @@ test('starts empty, saves rules, and applies them to the next model request', as
     assert.equal(recent.recent[0].changed, true)
     assert.equal(recent.recent[0].status, 200)
     assert.equal(recent.endpoints[0].host, 'gateway.example')
+    const sentBody = await host.call({ action: 'requestBody', id: recent.recent[0].id })
+    assert.equal(sentBody.value.text, host.sent.at(-1).init.body, 'the body read is the text that went out')
     assert.deepEqual((await host.call({ action: 'clearRecent' })).value.recent, [])
+  } finally {
+    await host.stop()
+  }
+})
+
+test('serves a request body by id only when asked, and clears it with the log', async () => {
+  const host = await mount()
+  try {
+    await host.send(sample, { 'content-type': 'application/json', authorization: 'Bearer k' })
+    const entry = (await host.call({ action: 'recent' })).value.recent[0]
+    assert.equal(entry.bodyState, 'kept')
+    assert.equal(entry.bodyBytes, Buffer.byteLength(JSON.stringify(sample)))
+    assert.equal('text' in entry, false, 'the body text is not part of the polled listing')
+    assert.equal(entry.headers.find(header => header.name === 'content-type').value, 'application/json')
+    assert.equal(entry.headers.find(header => header.name === 'authorization').secret, true)
+    const got = await host.call({ action: 'requestBody', id: entry.id })
+    assert.equal(got.ok, true)
+    assert.equal(got.value.text, JSON.stringify(sample))
+    assert.deepEqual(got.value.secrets, [])
+    assert.equal((await host.call({ action: 'requestBody', id: 12345 })).code, 'no-body')
+    await host.call({ action: 'clearRecent' })
+    assert.equal((await host.call({ action: 'requestBody', id: entry.id })).code, 'no-body')
   } finally {
     await host.stop()
   }

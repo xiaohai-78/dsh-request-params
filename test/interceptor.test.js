@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createInterceptor, ERROR_TEXT_CHARS, MAX_OBSERVE_CHARS, SESSION_HEADER } from '../interceptor.js'
+import { createInterceptor, ERROR_TEXT_CHARS, SESSION_HEADER } from '../interceptor.js'
 import { normalizeRule } from '../rules.js'
 
 const rule = fields => normalizeRule({ id: 'r1', name: 'test', match: { hosts: ['gateway.example'] }, ...fields })
@@ -8,13 +8,13 @@ const ENDPOINT = 'https://gateway.example/v1/chat/completions'
 const json = body => JSON.stringify(body)
 
 /** A target whose `fetch` records what reached the network and answers with `respond`. */
-function setup({ rules = [], enabled = true, respond = () => new Response('{}', { status: 200 }), maxRecent } = {}) {
+function setup({ rules = [], enabled = true, respond = () => new Response('{}', { status: 200 }), maxRecent, maxBodyBytes } = {}) {
   const sent = []
   const target = { fetch: async (input, init) => { sent.push({ input, init }); return respond(input, init) } }
   const root = target.fetch
   const config = { enabled, rules }
   let clock = 1000
-  const interceptor = createInterceptor({ getConfig: () => config, env: { GW_TITLE: 'dsh', GW_SECRET: 'dsh-is-secret', GW_SHORT: 'ab' }, now: () => (clock += 5), target, maxRecent })
+  const interceptor = createInterceptor({ getConfig: () => config, env: { GW_TITLE: 'dsh', GW_SECRET: 'dsh-is-secret', GW_SHORT: 'ab' }, now: () => (clock += 5), target, maxRecent, maxBodyBytes })
   interceptor.install()
   return { sent, target, root, interceptor, config }
 }
@@ -37,6 +37,17 @@ test('adds body fields and headers to a matching request and leaves the rest of 
   assert.equal(entry.model, 'm')
   assert.equal(entry.path, '/v1/chat/completions')
   assert.deepEqual(entry.changes.map(change => [change.kind, change.path, change.value, change.secret]), [['remove', 'store', undefined, false], ['set', 'provider', '{"order":["a"]}', false], ['header', 'X-Title', undefined, true]].map(([kind, path, value, secret]) => [kind, kind === 'set' ? 'provider.order' : path, kind === 'set' ? '["a"]' : value, secret]))
+  assert.equal(entry.bodyState, 'kept')
+  assert.equal(interceptor.body(entry.id).text, init.body, 'the body kept is the exact text that was sent')
+  assert.deepEqual(interceptor.body(entry.id).secrets, ['dsh'])
+  const header = name => entry.headers.find(item => item.name === name)
+  assert.equal(header('authorization').secret, true)
+  assert.equal(header('authorization').value, 'Bearer k')
+  assert.equal(header('content-type').secret, false)
+  assert.equal(header('x-title').set, true)
+  assert.equal(header('x-title').secret, true)
+  assert.equal(header('content-length'), undefined, 'a declared length the plugin dropped is not shown')
+  assert.equal(interceptor.body(999), undefined)
 })
 
 test('passes everything else through untouched: other methods, other hosts, non-JSON, arrays, streams, and unrelated paths', async () => {
@@ -166,13 +177,53 @@ test('restores fetch when it is still the outermost wrapper, and becomes a pass-
   second.interceptor.uninstall()
 })
 
-test('reads a large body only when a rule can change it', async () => {
-  const { sent, target, interceptor } = setup({ rules: [rule({ body: { merge: { a: 1 } } })] })
-  const padding = 'x'.repeat(MAX_OBSERVE_CHARS + 10)
-  await target.fetch('https://other.example/v1/messages', { method: 'POST', body: json({ model: 'm', padding }) })
-  assert.equal(interceptor.recent().length, 0, 'a large request no rule matches is not even logged')
-  await target.fetch(ENDPOINT, { method: 'POST', body: json({ model: 'm', padding }) })
-  assert.equal(JSON.parse(sent[1].init.body).a, 1, 'a large request a rule matches is still changed')
+test('keeps the exact body of a large request no rule matches, up to the body limit', async () => {
+  const { sent, target, interceptor } = setup({ rules: [] })
+  const original = json({ model: 'm', padding: 'x'.repeat(1024 * 1024) })
+  await target.fetch('https://other.example/v1/messages', { method: 'POST', body: original })
+  const [entry] = interceptor.recent()
+  assert.equal(entry.model, 'm')
+  assert.equal(entry.bodyState, 'kept')
+  assert.equal(interceptor.body(entry.id).text, original)
+  assert.equal(sent[0].init.body, original)
+})
+
+test('releases the oldest kept bodies when the total budget is reached, keeping the records', async () => {
+  const text = padding => json({ model: 'm', padding })
+  const first = text('a'.repeat(30))
+  const second = text('b'.repeat(30))
+  const third = text('c'.repeat(30))
+  const { target, interceptor } = setup({ maxBodyBytes: Buffer.byteLength(first) * 2 })
+  await target.fetch(ENDPOINT, { method: 'POST', body: first })
+  await target.fetch(ENDPOINT, { method: 'POST', body: second })
+  await target.fetch(ENDPOINT, { method: 'POST', body: third })
+  assert.deepEqual(interceptor.recent().map(entry => [entry.id, entry.bodyState]), [[3, 'kept'], [2, 'kept'], [1, 'released']])
+  assert.equal(interceptor.body(1), undefined)
+  assert.equal(interceptor.body(2).text, second)
+  assert.equal(interceptor.body(3).text, third)
+  interceptor.clearRecent()
+  assert.equal(interceptor.body(2), undefined)
+  assert.deepEqual(interceptor.recent(), [])
+})
+
+test('a record falling out of the log drops its kept body too', async () => {
+  const { target, interceptor } = setup({ maxRecent: 2 })
+  for (const model of ['a', 'b', 'c']) await target.fetch(ENDPOINT, { method: 'POST', body: json({ model }) })
+  assert.deepEqual(interceptor.recent().map(entry => entry.model), ['c', 'b'])
+  assert.equal(interceptor.body(1), undefined)
+  assert.deepEqual(interceptor.body(2).secrets, [])
+})
+
+test('records an over-limit body as too large without touching the request', async () => {
+  const maxBodyBytes = 80
+  const { sent, target, interceptor } = setup({ rules: [rule({ body: { merge: { a: 1 } } })], maxBodyBytes })
+  const text = json({ model: 'm', padding: 'x'.repeat(120) })
+  assert.ok(Buffer.byteLength(text) > maxBodyBytes)
+  await target.fetch(ENDPOINT, { method: 'POST', body: text })
+  const [entry] = interceptor.recent()
+  assert.equal(entry.bodyState, 'too-large')
+  assert.equal(sent[0].init.body, text, 'the request is sent untouched')
+  assert.equal(interceptor.body(entry.id), undefined)
 })
 
 test('logs and matches a Google-style request by the model in its path', async () => {

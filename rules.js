@@ -15,8 +15,10 @@ import { normalizeProtocols } from './protocols.js'
 
 /** Top-level body fields that carry the conversation or its framing; a rule needs `allowProtected` to touch them. */
 export const PROTECTED_BODY = new Set(['messages', 'system', 'tools', 'tool_choice', 'input', 'instructions', 'prompt', 'contents', 'stream', 'model'])
+/** Headers that carry credentials; their values are masked in the request log until revealed. */
+export const CREDENTIAL_HEADERS = new Set(['authorization', 'proxy-authorization', 'x-api-key', 'api-key', 'x-goog-api-key', 'cookie'])
 /** Headers a rule can never set or remove: credentials, and what the HTTP client computes itself. */
-export const FORBIDDEN_HEADERS = new Set(['authorization', 'proxy-authorization', 'x-api-key', 'api-key', 'x-goog-api-key', 'cookie', 'host', 'content-length', 'content-type', 'transfer-encoding', 'connection'])
+export const FORBIDDEN_HEADERS = new Set([...CREDENTIAL_HEADERS, 'host', 'content-length', 'content-type', 'transfer-encoding', 'connection'])
 /** Bounds on what a configuration may hold. */
 export const LIMITS = { rules: 100, name: 80, note: 400, hosts: 20, paths: 20, models: 50, headers: 40, remove: 40, bodyChars: 64 * 1024, depth: 16, valueChars: 8192 }
 /** Path endings that mark a model request, so unrelated POSTs are never opened. */
