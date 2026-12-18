@@ -12,3 +12,4 @@ The request log used to hold only what parameters changed and never the conversa
 
 - When the budget releases a body, its request record stays and says the body was released.
 - The log can show only the text handed to `fetch` and the headers present at that call; headers the runtime adds later are not visible.
+- A body over 32 MiB is not parsed at all: parameters do not apply to it, the request goes out as it arrived, and its record says the body was too large to keep.

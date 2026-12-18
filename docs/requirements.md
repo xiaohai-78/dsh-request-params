@@ -25,7 +25,7 @@ People who send DSH's model requests through a gateway: OpenRouter, a company re
 - Credential headers (`Authorization`, `x-api-key`, `Cookie`, and the like) can never be changed; core fields (`messages`, `model`, and the like) cannot be changed unless a custom parameter allows it.
 - Parameters are stored on the computer only; request bodies live in memory only, under one total budget, are never written to disk or uploaded, and are removed by clearing the request log or restarting.
 - The page shows only what the plugin saw: the text handed to `fetch` and the headers present at that call, not headers the runtime adds later.
-- The plugin goes online for two things only: OpenRouter's public catalog and the update check.
+- The plugin makes two external requests of its own: OpenRouter's public catalog and the update check. Reading channels calls DSH's `llm.listModels`; a channel's adapter may make its own model-listing request with that channel's credentials, which DSH may cache.
 - The page follows DSH's language and has every text in Chinese and English.
 - The page can check for a newer release and upgrade the plugin.
 - When the page fails to draw, it shows the error text and Reload, never an empty panel.
@@ -87,26 +87,30 @@ People who send DSH's model requests through a gateway: OpenRouter, a company re
 **Acceptance criteria**
 
 - Added when sending shows, as JSON, what a channel's parameters add to a request for a chosen model, unsaved edits included, without sending anything.
-- A dry run shows the whole request before and after the parameters.
+- The Try it page takes a URL, a JSON object body, and an optional session ID. It applies the saved parameters, or the unsaved edits when asked, and shows the matched parameters, the body before and after, and the header changes. Nothing is sent; the sample stays in the browser tab.
 
 **Verified**
 
 - The preview was checked end to end against a real DSH process.
+- Host tests cover the dry run: environment values appear as `<env:NAME>`, the sample is not changed, a non-model endpoint is reported, unsaved configuration is used, and an invalid URL or sample body is refused.
+- A rendered-page smoke check opened **Try it** and ran the default sample; the result showed the request body after the parameters.
 
 ### Request log
 
 **Acceptance criteria**
 
 - Each channel shows its recent requests with the status and what was added, and when the gateway refused, the start of what it said.
-- The request log lists every model request DSH sent, at most the last 50, in memory only.
+- The request log lists the POST requests the plugin recognizes as model calls (a JSON object body at a model endpoint, or a path a parameter names), at most the last 50, in memory only.
 - The log keeps the **sent body** of each recorded request: the exact body text handed to `fetch` after the parameters were applied, with its whitespace as it was. It is never reformatted, reordered, or shortened for display.
 - All kept bodies share one 32 MiB total budget. When a new body would exceed it, the oldest bodies are released first: their request records stay and say the body was released. Clearing the log or restarting removes them; bodies are never written to disk or uploaded ([ADR 0005](adr/0005-request-bodies-are-kept-in-memory-for-inspection.md)).
-- Every model request with a JSON body up to 32 MiB is recorded, whether or not a parameter matched it. A larger one keeps its record and says the body was too large to keep.
+- Every recognized model request with a JSON object body up to 32 MiB is recorded, whether or not a parameter matched it. A body over 32 MiB is not parsed or changed: it is sent as it arrived, its record has no model, and it says the body was too large to keep.
 - Bodies are not part of the repeated reading of the log; one is read by its record when it is asked for.
+- The request log lists endpoints that belong to no channel, with their request count and models. **Add parameters** starts a parameter for that host, and for its model when only one was seen.
 
 **Verified**
 
-- Interceptor tests send requests through a mock `fetch` and check that the body kept for a record is exactly the text handed to it, that a body no rule matches is kept, that the body budget releases the oldest bodies while their records stay, that an over-limit body is recorded without a body, and that clearing the log or a record falling out drops its body. Host tests read a body by id through the route and get `no-body` after the log is cleared.
+- Interceptor tests send requests through a mock `fetch` and check that the body kept for a record is exactly the text handed to it, that a body no rule matches is kept, that the body budget releases the oldest bodies while their records stay, that an over-limit body is recorded without a body and sent unchanged, and that clearing the log or a record falling out drops its body. Host tests read a body by id through the route and get `no-body` after the log is cleared.
+- The outside-channel list is built from the endpoints the interceptor has seen; the **Add parameters** button starts a parameter for that host (and one model when only one was seen). This path has not yet been checked in an automated test.
 
 ### Request body and request headers
 
@@ -200,3 +204,7 @@ People who send DSH's model requests through a gateway: OpenRouter, a company re
 **Acceptance criteria**
 
 - When the page throws while drawing, it shows the error text and a Reload button that loads the page again.
+
+**Verified**
+
+- No automated or recorded manual check covers this path yet. The page is guarded by an error boundary that shows the error text and the **Reload** button and remounts the page.
